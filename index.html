@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#193c2c">
+<title>Training log · local</title>
+<!--
+  VERSION LOCALE DU TRAINING LOG (inspiree de jimmyruns.com/training-log)
+  Un seul fichier, aucune dependance, aucun backend.
+  Les activites sont dans le tableau DATA (remplace par le MCP Stryd).
+  CTL (42 j), ATL (7 j), TSB et ramp rate sont calcules dans le navigateur depuis le RSS.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#20352a;font:16px/1.5 system-ui,sans-serif}
+header{background:#193c2c;color:white}
+header>div,main{max-width:1100px;margin:auto;padding:18px clamp(16px,4vw,42px)}
+header>div,.line,summary{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-size:22px;font-weight:850;letter-spacing:-1px;color:inherit;text-decoration:none}
+.brand i{color:#c7ed8e}
+h1{font-size:clamp(38px,6vw,64px);letter-spacing:-.065em;line-height:1;margin:25px 0}
+h2{font-size:22px;letter-spacing:-.045em;margin:0 0 10px}
+p{margin:8px 0}
+small,.muted,footer{color:#506656;font-size:13px}
+select,button,input{font:inherit;background:white;color:#234431;border:1px solid #b0bcae;border-radius:7px;padding:7px 10px}
+button,summary,select{cursor:pointer}
+a{color:#275c3b;font-weight:600}
+.bench{background:#ddecd0;border-left:4px solid #56813d;padding:12px 16px;margin:14px 0}
+.metrics,.pair{display:grid;gap:12px;grid-template-columns:repeat(4,1fr)}
+.metrics div{background:#e8eddf;border-radius:8px;padding:12px}
+.metrics b{display:block;font-size:24px}
+.pair{grid-template-columns:1fr 1fr}
+.panel,details{border:1px solid #d5dbd0;border-radius:11px;background:#fff}
+.panel{padding:18px;margin:16px 0}
+.filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.filters button{font-size:14px}
+.active{background:#234e35;color:#fff}
+.chart{display:grid;grid-template-columns:80px 1fr max-content;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.chart button{font-size:12px;padding:1px 3px;border:0;text-align:left;text-decoration:underline}
+.track{background:#eff1e9;display:block}
+.bar,.workbar{display:block;height:7px;background:#7a985d}
+.workbar{height:4px;background:#244d32}
+.item{margin:6px 0}
+summary{list-style:none;padding:11px 16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:20px}
+details[open]>summary:after{content:'\2212'}
+summary>span:first-child{flex:1}
+summary small{display:block}
+.second summary{padding-block:7px}
+.inside{padding:0 16px 14px}
+.inside p{font-size:14px}
+.loadrow{border-bottom:1px solid #e3e7de;padding:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:6px 3px;border-bottom:1px solid #e3e7de}
+.reptable td:not(:first-child),.reptable th:not(:first-child){text-align:right}
+.reptable small,.ref{display:block;font-size:.9em}
+.finish{background:#eef4e7;padding:8px 10px;border-radius:6px}
+.tg-ok{color:#2f7d46;font-weight:600}.tg-fast{color:#c05a1e;font-weight:600}.tg-slow{color:#41638f;font-weight:600}
+body.dark .tg-ok{color:#8cc49b}body.dark .tg-fast{color:#e09a6b}body.dark .tg-slow{color:#93b0d4}
+body.cb .tg-ok{color:#0072B2}body.cb .tg-fast{color:#D55E00}body.cb .tg-slow{color:#56B4E9}
+body.cb .hbtrack i{background:#0072B2}body.cb .chart .bar{background:#56B4E9}body.cb .chart .workbar{background:#D55E00}
+@media print{
+header,.weeknav,#filters,#q,#scope,#totop,footer,#status{display:none!important}
+body{background:#fff;color:#1c2b21}
+.panel,.item,.reptable{break-inside:avoid}
+main{max-width:100%}
+}
+.loadrow.warn,.loadrow.warn b{color:#b3541e}
+#coach .crow{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+#coach .stat b{display:block;font-size:22px}
+#coach h3{font-size:15px}
+.suggest{background:#eef4ea;border:1px solid #cfdcc8;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+body.dark .suggest{background:#1e2a22;border-color:#33473a}
+.sizbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 2px;background:#e8eddf}
+.sizbar i{display:block;height:100%}
+.hbars{display:grid;gap:4px}
+.hb{display:flex;align-items:center;gap:8px}
+.hbtrack{flex:1;height:10px;background:#e8eddf;border-radius:5px;overflow:hidden}
+.hbtrack i{display:block;height:100%;background:#3f7d4e}
+.hb small{width:170px;text-align:right}
+.hmrow{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.hmrow>div{min-width:56px}
+.hmm{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.hmm i{display:block;height:9px;border-radius:2px}
+body.dark .hmm i[style*="#e4e9e1"]{background:#243428}
+.tmbadge{font-style:normal;color:#8a6d3b;background:#f4ead2;border-radius:4px;padding:1px 5px;margin-left:7px;font-size:12px;vertical-align:2px;cursor:help}
+#trend{padding:0 4px}
+.weeknav{display:flex;gap:6px;align-items:center;margin:10px 0}
+#vmodes{display:inline-flex;gap:4px;margin-right:8px}
+#vmodes button{font-size:13px}
+.zones{margin:10px 0}
+.pgroup{margin:8px 0}
+.pgroup svg{width:100%;height:auto;display:block}
+#compare td,#compare th{font-size:13px}
+.zbar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin-top:4px}
+.zbar i{display:block;height:100%}
+.weeknav select{flex:0 1 auto;min-width:170px}
+#trend svg{width:100%;height:auto;display:block}
+#trend .lg{font-size:12px}
+button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #67964b}
+.chartsection{max-height:180px;overflow:auto}
+#status{color:#506656}
+body.dark{background:#15201a;color:#d8e4da}
+body.dark small,body.dark .muted,body.dark footer{color:#93a798}
+body.dark select,body.dark button,body.dark input{background:#223229;color:#d8e4da;border-color:#3a4f42}
+body.dark .bench{background:#223229;border-color:#4a6350}
+body.dark .metrics div{background:#1c2a22}
+body.dark .panel,body.dark details{background:#1a2820;border-color:#33463a}
+body.dark td,body.dark th{border-color:#2c3d33}
+body.dark .active{background:#3c6b4c;color:#fff}
+body.dark .track{background:#223229}
+body.dark .finish{background:#20332a}
+body.dark .tmbadge{background:#3a3225;color:#d8c79a}
+@media(max-width:650px){
+.pair{grid-template-columns:1fr;gap:0}
+.metrics{grid-template-columns:1fr 1fr;gap:7px}
+.wide{display:none}
+}
+#coach .crow{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}
+#coach .stat{background:#e8eddf;border-radius:8px;padding:8px 10px}
+#coach .stat b{display:block;font-size:20px}
+body.dark #coach .stat{background:#1c2a22}
+#totop{position:fixed;right:18px;bottom:18px;display:none;z-index:40;width:42px;height:42px;border-radius:50%;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+.chart button.now{background:#ddecd0;font-weight:600}
+body.dark .chart button.now{background:#2c4232}
+.hmrow i.today{outline:2px solid #b3541e;outline-offset:-1px}
+body.kiosk-cp main>*,body.kiosk-hm main>*{display:none!important}
+body.kiosk-cp #cpbox,body.kiosk-hm #heatmapbox{display:block!important}
+body.kiosk header,body.kiosk .weeknav,body.kiosk #overview,body.kiosk .pair>section:first-of-type,body.kiosk #load,body.kiosk #notes,body.kiosk #coachbox,body.kiosk #eim-table,body.kiosk #progress-box,body.kiosk #cpbox,body.kiosk main>h2,body.kiosk #q,body.kiosk #filters,body.kiosk #scope,body.kiosk #sessions,body.kiosk #status,body.kiosk footer{display:none!important}
+body.kiosk main{max-width:100%;padding:10px}
+@media(max-width:650px){.inside{overflow-x:auto;-webkit-overflow-scrolling:touch}.reptable,.item table{min-width:440px}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+<header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><button id="dkmode" title="Mode sombre">◐</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑</button>
+<label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label></div></header>
+<main>
+<div class="line"><h1>Training log</h1><small id="updated"></small></div>
+<div class="weeknav"><span id="vmodes"><button data-vm="week">Semaine</button><button data-vm="month">Mois</button><button data-vm="year">Année</button></span><button id="wprev" title="Période précédente">◀</button><select id="week" aria-label="Semaine"></select><button id="wnext" title="Période suivante">▶</button><button id="wtoday" class="wide" title="Revenir à la période en cours">Aujourd'hui</button></div>
+<div id="overview"></div>
+<div class="pair">
+<section class="panel"><h2>Course de la semaine</h2><small>Temps en mouvement · bande foncée = fractionnés</small><div class="chartsection" id="chart"></div></section>
+<section class="panel"><h2>Charge d'entraînement</h2><div id="load"></div>
+<details id="trendbox"><summary>Courbe forme & fatigue</summary><div id="trend"></div></details>
+<details id="notes">
+<summary>Comment la charge est calculée</summary>
+<p>Le <strong>CTL</strong> (charge chronique) est une moyenne pondérée exponentiellement du RSS quotidien, constante de temps 42 jours. Le <strong>ATL</strong> (charge aiguë) utilise la même formule avec 7 jours. La <strong>forme</strong> (TSB) est CTL − ATL : négatif, l'entraînement récent dépasse ta moyenne de long terme. Le <strong>ramp rate</strong> est la variation du CTL sur 7 jours.</p>
+</details></section>
+</div>
+<section class="panel" id="coachbox"><h2>Forme & suivi</h2><div id="coach"></div>
+<details id="heatmapbox"><summary>Heatmap annuelle du RSS</summary><div id="heatmap"></div></details>
+<details class="panel" id="cpbox"><summary><h2 style="margin:0">Critical Power (Stryd)</h2></summary><small>Historique de la Critical Power calculée par Stryd · pointillé = CP actuelle</small><div id="cpstats"></div><div id="cpchart"></div></details></section>
+<details class="panel eimnotes" id="eim-table"><summary><h2 style="margin:0">Séances EIM type</h2></summary><small>Easy Interval Method (Klaas Lok) · calibré sur la dernière perf de référence (10 km le 29/03/26 en 45:17, soit 4:32/km), FC seuil 153 bpm · règle d'or : mieux vaut 10 s/km trop lent qu'une seconde trop vite</small>
+<table>
+<tr><th>Séance</th><th>Volume standard</th><th>Allure cible</th><th>FC cible</th><th>Récupération</th></tr>
+<tr><th scope="row">200 m</th><td>15 × 200</td><td>allure 1500-3000 m (≈ 4:00-4:10/km)</td><td>— (courte)</td><td>200 m marche/trot</td></tr>
+<tr><th scope="row">400 m</th><td>10 × 400</td><td>allure 10 km (≈ 4:32/km)</td><td>≈ 90-95 % FC seuil (138-146)</td><td>400 m marche/trot</td></tr>
+<tr><th scope="row">1000 m</th><td>6 × 1000</td><td>zone 3, juste sous le seuil (≈ 4:37-4:45/km)</td><td>92-95 % FC seuil (141-145)</td><td>800 m marche/trot</td></tr>
+<tr><th scope="row">2000 m</th><td>4 × 2000</td><td>zone 2 haute (≈ 4:50-5:05/km)</td><td>88-90 % FC seuil (135-138)</td><td>800-1000 m marche/trot</td></tr>
+<tr><th scope="row">Séance facile</th><td>6 × 400 ou 4 × 1000</td><td>aérobie léger, remplace le footing de récupération</td><td>nettement sous le seuil</td><td>généreuse, marche/trot</td></tr>
+</table>
+<small>Marche courte (10-30 s) avant/après chaque intervalle · max 1 séance anaérobie ou course par semaine · strides 3-5 × 100 m avant/après séance · allures recalées automatiquement sur la dernière course enregistrée dans RACES (45:17 au 10 km le 29/03/26)</small>
+</details>
+<details class="panel" id="progress-box"><summary><h2 style="margin:0">Progression des fractionnés</h2></summary><small>Un point = une séance (allure moyenne des work reps, plus haut = plus rapide) · cliquer un point pour comparer deux séances</small><div id="progress"></div><div id="compare"></div></details>
+<h2>Séances</h2>
+<input id="q" placeholder="Rechercher une séance (tout l'historique)…" style="max-width:340px;width:100%;margin:6px 0">
+<div id="filters" class="filters"></div>
+<div id="scope"></div>
+<div id="sessions"></div>
+<p id="status" role="status"></p>
+<footer>Version locale · données Stryd · <button id="csv">Exporter CSV</button> · <button id="exportj">Exporter JSON</button> · <button id="backup">Sauvegarde HTML datée</button> · <button id="printb">Imprimer / PDF</button></footer>
+</main>
+<script>
+window.addEventListener('error',function(e){var s=document.getElementById('sessions');if(s&&!s.innerHTML)s.innerHTML='<p class="suggest">Erreur de chargement des données : '+(e.message||'script invalide')+' · vérifie le bloc DATA</p>'});
+</script>
+<script>
+
+const DATA=[{"d":"2026-12-28","type":"Run","name":"EIM 10x400","seconds":3591,"km":10.452,"hr":130,"rss":105.4,"tm":true,"reps":[{"seconds":109,"pace":271,"hr":137,"peak":142,"metres":402,"finalMinuteHr":141.2,"rec":{"seconds":180,"pace":410,"hr":126}},{"seconds":107,"pace":272,"hr":140,"peak":146,"metres":394,"finalMinuteHr":144.4,"rec":{"seconds":173,"pace":407,"hr":130}},{"seconds":109,"pace":272,"hr":141,"peak":146,"metres":401,"finalMinuteHr":145.1,"rec":{"seconds":167,"pace":406,"hr":131}},{"seconds":107,"pace":272,"hr":141,"peak":148,"metres":394,"finalMinuteHr":145.5,"rec":{"seconds":167,"pace":407,"hr":132}},{"seconds":109,"pace":272,"hr":140,"peak":148,"metres":401,"finalMinuteHr":145.4,"rec":{"seconds":179,"pace":442,"hr":129}},{"seconds":108,"pace":272,"hr":142,"peak":149,"metres":397,"finalMinuteHr":146.6,"rec":{"seconds":179,"pace":438,"hr":130}},{"seconds":108,"pace":271,"hr":140,"peak":149,"metres":398,"finalMinuteHr":146.1,"rec":{"seconds":167,"pace":410,"hr":132}},{"seconds":109,"pace":271,"hr":142,"peak":150,"metres":403,"finalMinuteHr":147.6,"rec":{"seconds":164,"pace":413,"hr":133}},{"seconds":109,"pace":271,"hr":142,"peak":149,"metres":402,"finalMinuteHr":147.3,"rec":{"seconds":189,"pace":462,"hr":131}},{"seconds":108,"pace":271,"hr":140,"peak":149,"metres":399,"finalMinuteHr":146.5,"rec":{"seconds":274,"pace":670,"hr":128}}],"pw":195.7,"siz":[57,20,2064,295,1155]},{"d":"2026-12-25","type":"Run","name":"EIM 10x400","seconds":4128,"km":10.303,"hr":119,"rss":97.3,"reps":[{"seconds":108,"pace":267,"hr":136,"peak":143,"metres":404,"finalMinuteHr":140.3,"rec":{"seconds":238,"pace":524,"hr":112}},{"seconds":106,"pace":269,"hr":134,"peak":144,"metres":394,"finalMinuteHr":141.6,"rec":{"seconds":222,"pace":517,"hr":116}},{"seconds":108,"pace":268,"hr":134,"peak":145,"metres":403,"finalMinuteHr":143.1,"rec":{"seconds":216,"pace":514,"hr":118}},{"seconds":108,"pace":268,"hr":136,"peak":145,"metres":403,"finalMinuteHr":143.2,"rec":{"seconds":315,"pace":813,"hr":111}},{"seconds":108,"pace":269,"hr":132,"peak":144,"metres":402,"finalMinuteHr":141.2,"rec":{"seconds":256,"pace":643,"hr":109}},{"seconds":108,"pace":271,"hr":133,"peak":145,"metres":399,"finalMinuteHr":141.5,"rec":{"seconds":214,"pace":526,"hr":116}},{"seconds":107,"pace":269,"hr":135,"peak":145,"metres":398,"finalMinuteHr":142.8,"rec":{"seconds":200,"pace":521,"hr":117}},{"seconds":105,"pace":267,"hr":135,"peak":146,"metres":394,"finalMinuteHr":143.3,"rec":{"seconds":213,"pace":505,"hr":119}},{"seconds":105,"pace":265,"hr":138,"peak":148,"metres":396,"finalMinuteHr":145,"rec":{"seconds":194,"pace":481,"hr":122}},{"seconds":104,"pace":261,"hr":139,"peak":149,"metres":399,"finalMinuteHr":145.7,"rec":{"seconds":303,"pace":735,"hr":104}}],"tm":true,"pw":169.7,"siz":[537,1905,511,65,1110]},{"d":"2026-12-24","type":"Run","name":"EIM 6x1000","seconds":3782,"km":10.017,"hr":123,"rss":93,"reps":[{"seconds":299,"pace":298,"hr":137,"peak":141,"metres":1005,"finalMinuteHr":140,"rec":{"seconds":349,"pace":438,"hr":121}},{"seconds":296,"pace":296,"hr":138,"peak":144,"metres":1000,"finalMinuteHr":143.1,"rec":{"seconds":364,"pace":452,"hr":121}},{"seconds":293,"pace":294,"hr":139,"peak":145,"metres":998,"finalMinuteHr":144,"rec":{"seconds":355,"pace":443,"hr":123}},{"seconds":292,"pace":293,"hr":140,"peak":144,"metres":995,"finalMinuteHr":143.5,"rec":{"seconds":467,"pace":584,"hr":108}}],"tm":true,"pw":181.6,"siz":[388,283,1828,15,1267]},{"d":"2026-12-23","type":"Run","name":"EIM 15x200","seconds":3291,"km":8.815,"hr":126,"rss":100.8,"reps":[{"seconds":51,"pace":256,"hr":134,"peak":143,"metres":199,"finalMinuteHr":133.5,"rec":{"seconds":90,"pace":439,"hr":131}},{"seconds":51,"pace":252,"hr":136,"peak":146,"metres":202,"finalMinuteHr":135.7,"rec":{"seconds":90,"pace":492,"hr":132}},{"seconds":50,"pace":254,"hr":136,"peak":147,"metres":197,"finalMinuteHr":136,"rec":{"seconds":91,"pace":443,"hr":135}},{"seconds":51,"pace":253,"hr":137,"peak":148,"metres":202,"finalMinuteHr":136.7,"rec":{"seconds":91,"pace":439,"hr":134}},{"seconds":51,"pace":255,"hr":139,"peak":150,"metres":200,"finalMinuteHr":138.8,"rec":{"seconds":90,"pace":449,"hr":135}},{"seconds":51,"pace":257,"hr":138,"peak":149,"metres":199,"finalMinuteHr":137.3,"rec":{"seconds":91,"pace":467,"hr":133}},{"seconds":52,"pace":258,"hr":137,"peak":148,"metres":202,"finalMinuteHr":137.2,"rec":{"seconds":90,"pace":1488,"hr":124}},{"seconds":54,"pace":272,"hr":124,"peak":144,"metres":199,"finalMinuteHr":123.1,"rec":{"seconds":90,"pace":700,"hr":126}},{"seconds":51,"pace":259,"hr":130,"peak":146,"metres":197,"finalMinuteHr":129.9,"rec":{"seconds":90,"pace":570,"hr":130}},{"seconds":51,"pace":258,"hr":129,"peak":145,"metres":198,"finalMinuteHr":129,"rec":{"seconds":91,"pace":585,"hr":128}},{"seconds":51,"pace":259,"hr":130,"peak":146,"metres":197,"finalMinuteHr":130,"rec":{"seconds":91,"pace":492,"hr":132}},{"seconds":52,"pace":257,"hr":137,"peak":148,"metres":202,"finalMinuteHr":136.3,"rec":{"seconds":90,"pace":474,"hr":132}},{"seconds":51,"pace":256,"hr":137,"peak":148,"metres":199,"finalMinuteHr":136.9,"rec":{"seconds":90,"pace":493,"hr":133}},{"seconds":51,"pace":256,"hr":136,"peak":147,"metres":200,"finalMinuteHr":136.2,"rec":{"seconds":91,"pace":496,"hr":133}},{"seconds":51,"pace":256,"hr":136,"peak":149,"metres":200,"finalMinuteHr":136.2,"rec":{"seconds":90,"pace":2308,"hr":123}}],"tm":true,"pw":175.5,"siz":[561,577,972,214,967]},{"d":"2026-12-22","type":"Run","name":"EIM 6x1000","seconds":4746,"km":13.063,"hr":127,"rss":130.6,"reps":[{"seconds":283,"pace":283,"hr":140,"peak":146,"metres":1000,"finalMinuteHr":145.2,"rec":{"seconds":301,"pace":439,"hr":123}},{"seconds":283,"pace":283,"hr":143,"peak":149,"metres":1001,"finalMinuteHr":147.4,"rec":{"seconds":300,"pace":483,"hr":120}},{"seconds":286,"pace":287,"hr":143,"peak":148,"metres":997,"finalMinuteHr":146.3,"rec":{"seconds":420,"pace":661,"hr":118}},{"seconds":286,"pace":285,"hr":142,"peak":147,"metres":1002,"finalMinuteHr":146.3,"rec":{"seconds":300,"pace":461,"hr":124}},{"seconds":337,"pace":338,"hr":137,"peak":148,"metres":997,"finalMinuteHr":146.3,"rec":{"seconds":327,"pace":490,"hr":121}},{"seconds":285,"pace":286,"hr":141,"peak":147,"metres":997,"finalMinuteHr":146,"rec":{"seconds":301,"pace":513,"hr":119}}],"tm":true,"pw":184.8,"siz":[566,328,1956,34,1862]},{"d":"2026-12-21","type":"Run","name":"EIM 10x400","seconds":4028,"km":10.608,"hr":125,"rss":104.5,"reps":[{"seconds":111,"pace":278,"hr":139,"peak":145,"metres":400,"finalMinuteHr":144.4,"rec":{"seconds":180,"pace":486,"hr":124}},{"seconds":111,"pace":276,"hr":138,"peak":146,"metres":402,"finalMinuteHr":144.8,"rec":{"seconds":180,"pace":481,"hr":125}},{"seconds":111,"pace":278,"hr":138,"peak":146,"metres":399,"finalMinuteHr":144,"rec":{"seconds":180,"pace":486,"hr":124}},{"seconds":110,"pace":277,"hr":136,"peak":147,"metres":397,"finalMinuteHr":143.1,"rec":{"seconds":181,"pace":517,"hr":122}},{"seconds":110,"pace":277,"hr":137,"peak":146,"metres":397,"finalMinuteHr":144,"rec":{"seconds":181,"pace":481,"hr":124}},{"seconds":111,"pace":278,"hr":138,"peak":147,"metres":400,"finalMinuteHr":144.5,"rec":{"seconds":180,"pace":529,"hr":121}},{"seconds":111,"pace":278,"hr":138,"peak":147,"metres":400,"finalMinuteHr":145.3,"rec":{"seconds":180,"pace":477,"hr":125}},{"seconds":107,"pace":267,"hr":141,"peak":149,"metres":401,"finalMinuteHr":147.2,"rec":{"seconds":181,"pace":507,"hr":125}},{"seconds":107,"pace":268,"hr":140,"peak":149,"metres":399,"finalMinuteHr":146.7,"rec":{"seconds":180,"pace":486,"hr":126}},{"seconds":105,"pace":263,"hr":140,"peak":150,"metres":399,"finalMinuteHr":147.4,"rec":{"seconds":181,"pace":707,"hr":116}}],"tm":true,"pw":176.8,"siz":[342,1609,777,25,1275]},{"d":"2026-12-20","type":"Run","name":"10x400","seconds":3729,"km":9.696,"hr":123,"rss":91.7,"reps":[{"seconds":111,"pace":279,"hr":134,"peak":141,"metres":398,"finalMinuteHr":138.8,"rec":{"seconds":181,"pace":472,"hr":119}},{"seconds":112,"pace":278,"hr":137,"peak":144,"metres":403,"finalMinuteHr":142.4,"rec":{"seconds":180,"pace":485,"hr":119}},{"seconds":111,"pace":278,"hr":137,"peak":145,"metres":399,"finalMinuteHr":142.7,"rec":{"seconds":180,"pace":477,"hr":121}},{"seconds":109,"pace":275,"hr":138,"peak":146,"metres":396,"finalMinuteHr":143.4,"rec":{"seconds":181,"pace":501,"hr":121}},{"seconds":110,"pace":274,"hr":139,"peak":146,"metres":401,"finalMinuteHr":144.5,"rec":{"seconds":180,"pace":483,"hr":122}},{"seconds":109,"pace":272,"hr":139,"peak":146,"metres":401,"finalMinuteHr":144.9,"rec":{"seconds":180,"pace":489,"hr":121}},{"seconds":108,"pace":270,"hr":140,"peak":148,"metres":400,"finalMinuteHr":145.9,"rec":{"seconds":180,"pace":483,"hr":123}},{"seconds":107,"pace":269,"hr":140,"peak":148,"metres":398,"finalMinuteHr":145.5,"rec":{"seconds":181,"pace":474,"hr":122}},{"seconds":108,"pace":267,"hr":140,"peak":148,"metres":404,"finalMinuteHr":145.8,"rec":{"seconds":180,"pace":495,"hr":121}},{"seconds":107,"pace":266,"hr":140,"peak":148,"metres":402,"finalMinuteHr":145.7,"rec":{"seconds":180,"pace":706,"hr":114}}],"tm":true,"pw":179.1,"siz":[679,412,1460,18,1160]},{"d":"2026-12-19","type":"Run","name":"Seuil 4x6'","seconds":3558,"km":9.671,"hr":123,"rss":104.3,"reps":[{"seconds":360,"pace":279,"hr":138,"peak":146,"metres":1292,"finalMinuteHr":144.7,"rec":{"seconds":180,"pace":663,"hr":115}},{"seconds":416,"pace":323,"hr":139,"peak":148,"metres":1289,"finalMinuteHr":146.9,"rec":{"seconds":181,"pace":792,"hr":113}},{"seconds":360,"pace":280,"hr":140,"peak":148,"metres":1286,"finalMinuteHr":148,"rec":{"seconds":180,"pace":798,"hr":115}},{"seconds":360,"pace":281,"hr":142,"peak":149,"metres":1281,"finalMinuteHr":149,"rec":{"seconds":180,"pace":855,"hr":113}}],"tm":true,"pw":182.7,"siz":[776,350,871,14,1546]},{"d":"2026-12-18","type":"Run","name":"Jog + Strides","seconds":2003,"km":5.454,"hr":123,"rss":50.9,"tm":true,"pw":185.7,"siz":[119,28,569,1165,122]},{"d":"2026-12-16","type":"Run","name":"Morning Run","seconds":1780,"km":4.75,"hr":119,"rss":35.4,"pw":185.6,"siz":[24,21,1278,457,0]},{"d":"2026-12-15","type":"Run","name":"Jog + Strides","seconds":2108,"km":5.309,"hr":118,"rss":41.2,"tm":true,"pw":173.4,"siz":[146,31,1830,4,97]},{"d":"2026-12-14","type":"Run","name":"course","seconds":2100,"km":5.74,"hr":0,"rss":46.7,"tm":true,"pw":195,"siz":[0,0,0,2100,0]},{"d":"2026-12-13","type":"Run","name":"SL","seconds":4509,"km":11.903,"hr":0,"rss":85.4,"tm":true,"pw":180.5,"siz":[18,381,2425,1684,1]},{"d":"2026-12-12","type":"Run","name":"Seuil 5x5","seconds":3183,"km":9.194,"hr":128,"rss":98.6,"reps":[{"seconds":299,"pace":285,"hr":137,"peak":145,"metres":1050,"finalMinuteHr":143.8,"rec":{"seconds":90,"pace":2314,"hr":121}},{"seconds":300,"pace":285,"hr":139,"peak":148,"metres":1054,"finalMinuteHr":146.6,"rec":{"seconds":90,"pace":3273,"hr":127}},{"seconds":300,"pace":284,"hr":142,"peak":150,"metres":1057,"finalMinuteHr":148.7,"rec":{"seconds":90,"pace":1782,"hr":130}},{"seconds":300,"pace":285,"hr":142,"peak":149,"metres":1053,"finalMinuteHr":148.7,"rec":{"seconds":90,"pace":3285,"hr":129}},{"seconds":300,"pace":283,"hr":142,"peak":151,"metres":1058,"finalMinuteHr":149.3,"rec":{"seconds":90,"pace":3586,"hr":126}}],"tm":true,"pw":180.7,"siz":[221,44,1373,6,1539]},{"d":"2026-12-11","type":"Run","name":"Strides","seconds":2673,"km":6.708,"hr":119,"rss":51.1,"tm":true,"pw":171.1,"siz":[82,61,2284,117,129]},{"d":"2026-12-10","type":"Run","name":"Jog","seconds":2403,"km":6.596,"hr":126,"rss":52.3,"tm":true,"pw":193.7,"siz":[0,10,134,2259,0]},{"d":"2026-12-09","type":"Run","name":"Course Facile","seconds":2360,"km":6.488,"hr":123,"rss":58,"tm":true,"pw":188.1,"siz":[137,25,611,1473,114]},{"d":"2026-12-08","type":"Run","name":"Course Facile","seconds":2476,"km":6.774,"hr":125,"rss":53.2,"tm":true,"pw":191.5,"siz":[7,12,580,1877,0]},{"d":"2026-12-06","type":"Run","name":"Morning Run","seconds":3574,"km":9.525,"hr":119,"rss":73.2,"tm":true,"pw":184.3,"siz":[42,18,2684,338,492]},{"d":"2026-12-05","type":"Run","name":"Course Facile","seconds":2400,"km":5.835,"hr":118,"rss":34.9,"tm":true,"pw":172.3,"siz":[21,148,2231,0,0]},{"d":"2026-12-04","type":"Run","name":"Seuil Difficile","seconds":3232,"km":9.13,"hr":132,"rss":100.2,"tm":true,"pw":192.8,"siz":[460,672,131,373,1596]},{"d":"2026-12-03","type":"Run","name":"Evening Run","seconds":2364,"km":6.095,"hr":127,"rss":48.2,"pw":178,"siz":[31,178,2047,6,102]},{"d":"2026-12-02","type":"Run","name":"Seuil Difficile","seconds":2014,"km":5.51,"hr":129,"rss":38.4,"tm":true,"pw":189,"siz":[231,620,527,30,605]},{"d":"2026-12-01","type":"Run","name":"Course Facile","seconds":2086,"km":5.28,"hr":126,"rss":24.9,"tm":true,"pw":176.3,"siz":[15,1524,547,0,0]},{"d":"2026-11-28","type":"Run","name":"Course Facile","seconds":2631,"km":7.234,"hr":125,"rss":46.7,"tm":true,"pw":188.6,"siz":[163,135,2218,5,110]},{"d":"2026-11-27","type":"Run","name":"Seuil Difficile","seconds":2831,"km":7.617,"hr":130,"rss":59.4,"tm":true,"pw":187.1,"siz":[830,412,362,20,1208]},{"d":"2026-11-25","type":"Run","name":"E 35","seconds":2166,"km":5.411,"hr":111,"rss":26.5,"pw":180.7,"siz":[10,1720,435,1,0]},{"d":"2026-11-22","type":"Run","name":"Course Facile","seconds":4184,"km":10.025,"hr":121,"rss":46,"tm":true,"pw":167.3},{"d":"2026-11-21","type":"Run","name":"Morning Run","seconds":2927,"km":8.036,"hr":0,"rss":50.8,"tm":true,"pw":187.3},{"d":"2026-11-20","type":"Run","name":"Course Facile","seconds":2114,"km":5.636,"hr":0,"rss":27.9,"tm":true,"pw":188.5},{"d":"2026-11-19","type":"Run","name":"Seuil Assez difficile","seconds":2563,"km":6.967,"hr":131,"rss":43.7,"tm":true,"pw":181.2},{"d":"2026-11-17","type":"Run","name":"Intervalles Modere","seconds":2958,"km":7.838,"hr":133,"rss":45.2,"tm":true,"pw":184.8},{"d":"2026-11-17","type":"Run","name":"Course Facile","seconds":297,"km":0.831,"hr":125,"rss":6.3,"pw":204.4},{"d":"2026-11-15","type":"Run","name":"Course Facile","seconds":3598,"km":8.342,"hr":120,"rss":34.6,"tm":true},{"d":"2026-11-15","type":"Run","name":"Course Facile","seconds":287,"km":0.877,"hr":124,"rss":7.4,"tm":true},{"d":"2026-11-14","type":"Run","name":"Afternoon Run","seconds":298,"km":0.909,"hr":123,"rss":8.1},{"d":"2026-11-14","type":"Run","name":"Intervalles Modere","seconds":2952,"km":8.173,"hr":128,"rss":54.7,"tm":true,"pw":191.5},{"d":"2026-11-14","type":"Run","name":"Afternoon Run","seconds":3224,"km":11.591,"hr":0,"rss":63.5},{"d":"2026-11-13","type":"Run","name":"Sub-T: 5x6","seconds":3228,"km":9.444,"hr":0,"rss":48.2,"reps":[{"seconds":360,"pace":290,"hr":0,"peak":0,"metres":1243,"rec":{"seconds":60,"pace":926,"hr":0}},{"seconds":360,"pace":299,"hr":0,"peak":0,"metres":1203,"rec":{"seconds":60,"pace":823,"hr":0}},{"seconds":360,"pace":301,"hr":0,"peak":0,"metres":1196,"rec":{"seconds":60,"pace":810,"hr":0}},{"seconds":360,"pace":302,"hr":0,"peak":0,"metres":1191,"rec":{"seconds":60,"pace":951,"hr":0}},{"seconds":360,"pace":297,"hr":0,"peak":0,"metres":1214,"rec":{"seconds":60,"pace":1010,"hr":0}}],"tm":true,"pw":192.5},{"d":"2026-11-13","type":"Run","name":"E","seconds":1801,"km":4.584,"hr":0,"rss":15.4,"tm":true,"pw":180.8},{"d":"2026-11-12","type":"Run","name":"Sub-T: 3x10","seconds":3523,"km":10.147,"hr":0,"rss":75,"reps":[{"seconds":600,"pace":299,"hr":0,"peak":0,"metres":2005,"rec":{"seconds":90,"pace":768,"hr":0}},{"seconds":600,"pace":302,"hr":0,"peak":0,"metres":1987,"rec":{"seconds":90,"pace":763,"hr":0}},{"seconds":600,"pace":302,"hr":0,"peak":0,"metres":1988,"rec":{"seconds":90,"pace":871,"hr":0}}],"tm":true,"pw":197.6},{"d":"2026-11-12","type":"Run","name":"E 30","seconds":1801,"km":4.655,"hr":0,"rss":24.1,"tm":true,"pw":182.1},{"d":"2026-11-11","type":"Run","name":"E 40","seconds":2403,"km":7.056,"hr":0,"rss":49.4,"tm":true,"pw":205.5},{"d":"2026-11-10","type":"Run","name":"E 35","seconds":2197,"km":5.731,"hr":0,"rss":41.7,"tm":true,"pw":172.2},{"d":"2026-11-09","type":"Run","name":"Morning Run","seconds":2714,"km":10.201,"hr":144,"rss":128.6,"pw":260.2},{"d":"2026-11-08","type":"Run","name":"Sequence d'effort Modere","seconds":4128,"km":10.014,"hr":126,"rss":58.3,"tm":true,"pw":165.8},{"d":"2026-11-07","type":"Run","name":"Afternoon Run","seconds":2538,"km":7.517,"hr":0,"rss":66.7,"pw":180.5},{"d":"2026-11-07","type":"Run","name":"ST 10x3","seconds":2520,"km":7.498,"hr":0,"rss":72.7,"reps":[{"seconds":180,"pace":295,"hr":0,"peak":0,"metres":610,"rec":{"seconds":60,"pace":713,"hr":0}},{"seconds":180,"pace":295,"hr":0,"peak":0,"metres":609,"rec":{"seconds":60,"pace":2317,"hr":0}},{"seconds":180,"pace":294,"hr":0,"peak":0,"metres":613,"rec":{"seconds":60,"pace":1705,"hr":0}},{"seconds":180,"pace":299,"hr":0,"peak":0,"metres":601},{"seconds":180,"pace":298,"hr":0,"peak":0,"metres":605,"rec":{"seconds":60,"pace":2655,"hr":0}},{"seconds":180,"pace":300,"hr":0,"peak":0,"metres":600,"rec":{"seconds":60,"pace":2299,"hr":0}},{"seconds":180,"pace":301,"hr":0,"peak":0,"metres":598,"rec":{"seconds":60,"pace":2791,"hr":0}},{"seconds":180,"pace":296,"hr":0,"peak":0,"metres":607,"rec":{"seconds":60,"pace":1734,"hr":0}},{"seconds":180,"pace":293,"hr":0,"peak":0,"metres":614,"rec":{"seconds":60,"pace":2727,"hr":0}},{"seconds":180,"pace":292,"hr":0,"peak":0,"metres":617,"rec":{"seconds":60,"pace":427,"hr":0}}],"tm":true,"pw":180.7},{"d":"2026-09-22","type":"Run","name":"Evening Run","seconds":2371,"km":6.9,"hr":0,"rss":60.9,"pw":191.7},{"d":"2026-09-18","type":"Run","name":"Night Run","seconds":3256,"km":21.5,"hr":0,"rss":90.2,"pw":189.5},{"d":"2026-09-14","type":"Run","name":"Night Run","seconds":3117,"km":11.8,"hr":0,"rss":81.7,"pw":182.6},{"d":"2026-09-13","type":"Run","name":"Night Run","seconds":4276,"km":13.5,"hr":0,"rss":134.4,"pw":195.5},{"d":"2026-09-11","type":"Run","name":"Night Run","seconds":2274,"km":11.8,"hr":0,"rss":67.5,"pw":209.6},{"d":"2026-09-08","type":"Run","name":"Evening Run","seconds":4720,"km":24.1,"hr":0,"rss":146.2,"pw":194.2},{"d":"2026-09-07","type":"Run","name":"Night Run","seconds":2966,"km":8.9,"hr":0,"rss":90.9,"pw":188.8},{"d":"2026-09-04","type":"Run","name":"Evening Run","seconds":2846,"km":8.8,"hr":0,"rss":98.8,"pw":207.7},{"d":"2026-09-03","type":"Run","name":"Evening Run","seconds":3205,"km":9.7,"hr":127,"rss":44.7,"pw":213.5},{"d":"2026-09-03","type":"Run","name":"Afternoon Run","seconds":1586,"km":4.7,"hr":0,"rss":40.3,"pw":208.5},{"d":"2026-09-02","type":"Run","name":"Evening Run","seconds":3749,"km":11.7,"hr":128,"rss":48.4,"pw":219.4},{"d":"2026-09-02","type":"Run","name":"Night Run","seconds":1864,"km":7.8,"hr":0,"rss":47.7,"pw":201.2},{"d":"2026-09-01","type":"Run","name":"Night Run","seconds":3799,"km":19.7,"hr":0,"rss":113.8,"pw":167.7},{"d":"2026-08-31","type":"Run","name":"Afternoon Run","seconds":4470,"km":14.5,"hr":131,"rss":61.9,"pw":230},{"d":"2026-08-30","type":"Run","name":"Morning Run","seconds":1823,"km":5.4,"hr":118,"rss":18.3,"pw":209.9},{"d":"2026-08-29","type":"Run","name":"Afternoon Run","seconds":4489,"km":14.5,"hr":132,"rss":76.6,"pw":238.1},{"d":"2026-08-27","type":"Run","name":"Evening Run","seconds":3285,"km":10.2,"hr":130,"rss":45,"pw":218.6},{"d":"2026-08-25","type":"Run","name":"Evening Run","seconds":4022,"km":11.7,"hr":125,"rss":42.8,"pw":205.9},{"d":"2026-08-24","type":"Run","name":"Evening Run","seconds":3344,"km":10.8,"hr":132,"rss":46.1,"pw":229},{"d":"2026-08-23","type":"Run","name":"Morning Run","seconds":1795,"km":5.4,"hr":123,"rss":18.8,"pw":215.6},{"d":"2026-08-22","type":"Run","name":"Afternoon Run","seconds":4475,"km":14.6,"hr":134,"rss":64.5,"pw":230.1},{"d":"2026-08-21","type":"Run","name":"Evening Run","seconds":3454,"km":10.6,"hr":126,"rss":52.7,"pw":221.4},{"d":"2026-08-18","type":"Run","name":"Evening Run","seconds":3839,"km":11.7,"hr":127,"rss":54.4,"pw":223.6},{"d":"2026-08-16","type":"Run","name":"Morning Run","seconds":5422,"km":15.8,"hr":122,"rss":64.5,"pw":210},{"d":"2026-08-15","type":"Run","name":"Morning Run","seconds":3129,"km":9.3,"hr":119,"rss":32.5,"pw":213.8},{"d":"2026-08-14","type":"Run","name":"Morning Run","seconds":4699,"km":14.5,"hr":128,"rss":58.7,"pw":221.3},{"d":"2026-08-12","type":"Run","name":"Morning Run","seconds":5256,"km":15.7,"hr":127,"rss":68.5,"pw":216.5},{"d":"2026-08-11","type":"Run","name":"Morning Run","seconds":4615,"km":14.2,"hr":127,"rss":56.9,"pw":220.9},{"d":"2026-08-10","type":"Run","name":"Morning Run","seconds":3900,"km":11.7,"hr":126,"rss":47.1,"pw":214.2},{"d":"2026-08-09","type":"Run","name":"Morning Run","seconds":4881,"km":15.5,"hr":130,"rss":69.2,"pw":226.5},{"d":"2026-08-08","type":"Run","name":"Evening Run","seconds":2331,"km":7.5,"hr":124,"rss":31.3,"pw":229.7},{"d":"2026-08-07","type":"Run","name":"Morning Run","seconds":4923,"km":15.3,"hr":127,"rss":67.2,"pw":224.4},{"d":"2026-08-05","type":"Run","name":"Morning Run","seconds":3433,"km":10.1,"hr":123,"rss":41.6,"pw":211.5},{"d":"2026-08-04","type":"Run","name":"Morning Run","seconds":5387,"km":16,"hr":125,"rss":62.6,"pw":213.5},{"d":"2026-08-03","type":"Run","name":"Morning Run","seconds":4751,"km":14.4,"hr":129,"rss":57.2,"pw":217.4},{"d":"2026-08-02","type":"Run","name":"Afternoon Run","seconds":2743,"km":8,"hr":125,"rss":29.4,"pw":210.2},{"d":"2026-08-01","type":"Run","name":"Morning Run","seconds":4725,"km":14.2,"hr":130,"rss":57.5,"pw":215.8},{"d":"2026-07-31","type":"Run","name":"Morning Run","seconds":4480,"km":14.2,"hr":130,"rss":58.2,"pw":226.5},{"d":"2026-07-30","type":"Run","name":"Morning Run","seconds":3362,"km":10.1,"hr":128,"rss":43.2,"pw":214.9},{"d":"2026-07-28","type":"Run","name":"Morning Run","seconds":5392,"km":16.2,"hr":130,"rss":66.5,"pw":218.1},{"d":"2026-07-27","type":"Run","name":"Morning Run","seconds":4894,"km":15.3,"hr":133,"rss":62.9,"pw":225.9},{"d":"2026-07-25","type":"Run","name":"Afternoon Run","seconds":3488,"km":10.3,"hr":128,"rss":43,"pw":214.1},{"d":"2026-07-24","type":"Run","name":"Afternoon Run","seconds":3459,"km":10,"hr":128,"rss":43.4,"pw":210.5},{"d":"2026-07-23","type":"Run","name":"Morning Run","seconds":4486,"km":14.1,"hr":129,"rss":59.4,"pw":228},{"d":"2026-07-22","type":"Run","name":"Morning Run","seconds":2932,"km":8.6,"hr":117,"rss":28.6,"pw":212.7},{"d":"2026-07-21","type":"Run","name":"Morning Run","seconds":3864,"km":12.2,"hr":134,"rss":54.4,"pw":232},{"d":"2026-07-18","type":"Run","name":"Afternoon Run","seconds":4216,"km":13,"hr":133,"rss":60.2,"pw":226.5},{"d":"2026-07-17","type":"Run","name":"Morning Run","seconds":2814,"km":8.3,"hr":123,"rss":28.4,"pw":215.1},{"d":"2026-07-16","type":"Run","name":"Morning Run","seconds":4049,"km":12.2,"hr":132,"rss":50.1,"pw":217.4},{"d":"2026-07-15","type":"Run","name":"Morning Run","seconds":3025,"km":8.2,"hr":114,"rss":22.3,"pw":196.7},{"d":"2026-07-14","type":"Run","name":"Morning Run","seconds":3974,"km":12,"hr":129,"rss":48.1,"pw":219.9},{"d":"2026-07-07","type":"Run","name":"Morning Run","seconds":1416,"km":4.1,"hr":116,"rss":13.5,"pw":211.1},{"d":"2026-07-05","type":"Run","name":"Morning Run","seconds":5148,"km":15,"hr":120,"rss":49.9,"pw":213.2},{"d":"2026-07-04","type":"Run","name":"Afternoon Run","seconds":4123,"km":12.8,"hr":130,"rss":55.8,"pw":222.6},{"d":"2026-07-03","type":"Run","name":"Evening Run","seconds":3648,"km":10.1,"hr":115,"rss":28.5,"pw":200.3},{"d":"2026-07-02","type":"Run","name":"Evening Run","seconds":4136,"km":13,"hr":128,"rss":50.9,"pw":224.2},{"d":"2026-07-01","type":"Run","name":"Evening Run","seconds":3585,"km":10.4,"hr":117,"rss":31.9,"pw":206.9},{"d":"2026-06-30","type":"Run","name":"Evening Run","seconds":3790,"km":12.3,"hr":130,"rss":50.8,"pw":228.8},{"d":"2026-06-28","type":"Run","name":"Morning Run","seconds":4570,"km":12.7,"hr":112,"rss":32.7,"pw":195.5},{"d":"2026-06-27","type":"Run","name":"Morning Run","seconds":3610,"km":11,"hr":121,"rss":42.6,"pw":212.1},{"d":"2026-06-26","type":"Run","name":"Morning Run","seconds":3464,"km":10.3,"hr":116,"rss":30.8,"pw":207.5},{"d":"2026-06-25","type":"Run","name":"Morning Run","seconds":3761,"km":12.2,"hr":127,"rss":49,"pw":226.1},{"d":"2026-06-24","type":"Run","name":"Morning Run","seconds":3279,"km":10.2,"hr":122,"rss":34.7,"pw":219},{"d":"2026-06-23","type":"Run","name":"Morning Run","seconds":2392,"km":7.3,"hr":118,"rss":24.3,"pw":214.9},{"d":"2026-06-22","type":"Run","name":"Morning Run","seconds":1801,"km":5.5,"hr":122,"rss":18.3,"pw":216},{"d":"2026-06-21","type":"Run","name":"Morning Run","seconds":5032,"km":15,"hr":120,"rss":46,"pw":210.5},{"d":"2026-06-20","type":"Run","name":"Morning Run","seconds":4162,"km":12.7,"hr":125,"rss":47.1,"pw":213.2},{"d":"2026-06-19","type":"Run","name":"Morning Run","seconds":3240,"km":10.2,"hr":129,"rss":36.4,"pw":222.8},{"d":"2026-06-14","type":"Run","name":"Morning Run","seconds":7638,"km":22.3,"hr":121,"rss":66.7,"pw":205.1},{"d":"2026-06-13","type":"Run","name":"Night Run","seconds":5554,"km":15.1,"hr":116,"rss":37.6,"pw":191.4},{"d":"2026-06-13","type":"Run","name":"Afternoon Run","seconds":3909,"km":11.4,"hr":126,"rss":38.1,"pw":209.6},{"d":"2026-06-13","type":"Run","name":"Morning Run","seconds":3632,"km":11.6,"hr":128,"rss":51,"pw":226},{"d":"2026-06-10","type":"Run","name":"Morning Run","seconds":1802,"km":5.3,"hr":118,"rss":16.4,"pw":209.5},{"d":"2026-06-09","type":"Run","name":"Evening Run","seconds":3753,"km":12.1,"hr":129,"rss":52.5,"pw":229},{"d":"2026-06-08","type":"Run","name":"Evening Run","seconds":1830,"km":5.7,"hr":126,"rss":22.1,"pw":225.4},{"d":"2026-06-07","type":"Run","name":"Morning Run","seconds":4498,"km":14.1,"hr":125,"rss":53.5,"pw":222.3},{"d":"2026-06-06","type":"Run","name":"Morning Run","seconds":4001,"km":13.1,"hr":131,"rss":60.7,"pw":231.2},{"d":"2026-06-05","type":"Run","name":"Evening Run","seconds":2697,"km":7.6,"hr":111,"rss":23.3,"pw":205.5},{"d":"2026-06-03","type":"Run","name":"Morning Run","seconds":2403,"km":7.7,"hr":121,"rss":33.7,"pw":231.2},{"d":"2026-06-02","type":"Run","name":"Evening Run","seconds":1833,"km":6.1,"hr":124,"rss":29.4,"pw":238.1},{"d":"2026-06-02","type":"Run","name":"Morning Run","seconds":1824,"km":5.7,"hr":117,"rss":21.5,"pw":223.7},{"d":"2026-05-31","type":"Run","name":"Morning Run","seconds":4990,"km":14.9,"hr":120,"rss":50,"pw":215.7},{"d":"2026-05-30","type":"Run","name":"Afternoon Run","seconds":3840,"km":12.4,"hr":133,"rss":60.3,"pw":232.2},{"d":"2026-05-29","type":"Run","name":"Evening Run","seconds":2844,"km":8,"hr":118,"rss":23.7,"pw":204.8},{"d":"2026-05-28","type":"Run","name":"Morning Run","seconds":3825,"km":13,"hr":128,"rss":63.3,"pw":240.9},{"d":"2026-05-27","type":"Run","name":"Morning Run","seconds":2494,"km":8.1,"hr":123,"rss":34.4,"pw":233.2},{"d":"2026-05-26","type":"Run","name":"Morning Run","seconds":3775,"km":12,"hr":123,"rss":52.5,"pw":228.5},{"d":"2026-05-25","type":"Run","name":"Morning Run","seconds":1887,"km":5.7,"hr":117,"rss":20.4,"pw":219.5},{"d":"2026-05-24","type":"Run","name":"Morning Run","seconds":4836,"km":15.4,"hr":123,"rss":63.8,"pw":230.9},{"d":"2026-05-23","type":"Run","name":"Course facile","seconds":1691,"km":5.4,"hr":123,"rss":22.4,"pw":231.6},{"d":"2026-05-23","type":"Run","name":"Morning Run","seconds":4035,"km":13.4,"hr":129,"rss":67.1,"pw":238.1},{"d":"2026-05-22","type":"Run","name":"Evening Run","seconds":2995,"km":8.8,"hr":120,"rss":29.3,"pw":213.8},{"d":"2026-05-21","type":"Run","name":"Morning Run","seconds":1807,"km":5.5,"hr":114,"rss":18.8,"pw":218.5},{"d":"2026-05-20","type":"Run","name":"Evening Run","seconds":3724,"km":12.3,"hr":128,"rss":57.5,"pw":237.2},{"d":"2026-05-17","type":"Run","name":"Morning Run","seconds":4571,"km":14.5,"hr":122,"rss":60.8,"pw":233},{"d":"2026-05-16","type":"Run","name":"Morning Run","seconds":3894,"km":12.1,"hr":124,"rss":59.5,"pw":225.1},{"d":"2026-05-15","type":"Run","name":"Morning Run","seconds":2855,"km":8.3,"hr":112,"rss":27,"pw":210.2},{"d":"2026-05-14","type":"Run","name":"Evening Run","seconds":3716,"km":12.3,"hr":126,"rss":56.9,"pw":236.8},{"d":"2026-05-14","type":"Run","name":"Morning Run","seconds":2500,"km":8.2,"hr":123,"rss":35.9,"pw":236.7},{"d":"2026-05-13","type":"Run","name":"Morning Run","seconds":1892,"km":5.9,"hr":117,"rss":23.9,"pw":227.1},{"d":"2026-05-12","type":"Run","name":"Morning Run","seconds":2411,"km":7.6,"hr":120,"rss":30.5,"pw":228.2},{"d":"2026-05-11","type":"Run","name":"Evening Run","seconds":1846,"km":6,"hr":121,"rss":26.5,"pw":237.9},{"d":"2026-05-10","type":"Run","name":"Morning Run","seconds":4788,"km":15,"hr":119,"rss":60.3,"pw":229},{"d":"2026-05-09","type":"Run","name":"Afternoon Run","seconds":3891,"km":12.4,"hr":125,"rss":56.4,"pw":229.5},{"d":"2026-05-09","type":"Run","name":"Morning Run","seconds":2082,"km":6.6,"hr":119,"rss":26,"pw":229.2},{"d":"2026-05-08","type":"Run","name":"Morning Run","seconds":2743,"km":8,"hr":114,"rss":26.6,"pw":213.2},{"d":"2026-05-07","type":"Run","name":"Morning Run","seconds":2415,"km":7.7,"hr":123,"rss":31.8,"pw":231},{"d":"2026-05-06","type":"Run","name":"Evening Run","seconds":2914,"km":8.6,"hr":115,"rss":29.2,"pw":214.4},{"d":"2026-05-05","type":"Run","name":"Afternoon Run","seconds":3595,"km":11.7,"hr":126,"rss":53.4,"pw":232.9},{"d":"2026-05-05","type":"Run","name":"Morning Run","seconds":2396,"km":7.7,"hr":122,"rss":33.1,"pw":234.3},{"d":"2026-05-04","type":"Run","name":"Evening Run","seconds":1800,"km":5.8,"hr":120,"rss":24.4,"pw":234.2},{"d":"2026-05-03","type":"Run","name":"Course longue Modere","seconds":4251,"km":14.7,"hr":131,"rss":71.5,"pw":248.1},{"d":"2026-05-01","type":"Run","name":"Afternoon Run","seconds":3459,"km":11.5,"hr":129,"rss":59.5,"pw":239.8},{"d":"2026-05-01","type":"Run","name":"Morning Run","seconds":2699,"km":8.4,"hr":118,"rss":33.2,"pw":226.4},{"d":"2026-04-29","type":"Run","name":"Evening Run","seconds":1931,"km":6.3,"hr":121,"rss":27.5,"pw":235.7},{"d":"2026-04-29","type":"Run","name":"Morning Run","seconds":2398,"km":6.6,"hr":121,"rss":16.3,"pw":192.1},{"d":"2026-04-28","type":"Run","name":"Evening Run","seconds":2980,"km":10.2,"hr":128,"rss":49.4,"pw":246.6},{"d":"2026-04-28","type":"Run","name":"Course Facile","seconds":2442,"km":7.8,"hr":122,"rss":32.2,"pw":231.6},{"d":"2026-04-26","type":"Run","name":"Morning Run","seconds":4652,"km":14.1,"hr":120,"rss":54.7,"pw":221.5},{"d":"2026-04-25","type":"Run","name":"Morning Run","seconds":3908,"km":12.1,"hr":123,"rss":52.7,"pw":221.8},{"d":"2026-04-24","type":"Run","name":"Morning Run","seconds":2003,"km":6.6,"hr":120,"rss":28.9,"pw":234.7},{"d":"2026-04-23","type":"Run","name":"Morning Run","seconds":2171,"km":7.1,"hr":122,"rss":30.6,"pw":233.9},{"d":"2026-04-22","type":"Run","name":"Evening Run","seconds":3183,"km":10,"hr":123,"rss":43.1,"pw":229.4},{"d":"2026-04-21","type":"Run","name":"Morning Run","seconds":1810,"km":5.5,"hr":119,"rss":20.1,"pw":221.1},{"d":"2026-04-19","type":"Run","name":"Morning Run","seconds":4495,"km":14.6,"hr":124,"rss":64.5,"pw":236.3},{"d":"2026-04-18","type":"Run","name":"Afternoon Run","seconds":3720,"km":12.5,"hr":130,"rss":58.7,"pw":240.4},{"d":"2026-04-18","type":"Run","name":"Morning Run","seconds":1801,"km":5.6,"hr":119,"rss":20.9,"pw":224.2},{"d":"2026-04-17","type":"Run","name":"Evening Run","seconds":2872,"km":9.2,"hr":124,"rss":37,"pw":231.3},{"d":"2026-04-16","type":"Run","name":"Morning Run","seconds":2681,"km":7.8,"hr":124,"rss":22.4,"pw":202.8},{"d":"2026-04-15","type":"Run","name":"Evening Run","seconds":2785,"km":9,"hr":122,"rss":37.9,"pw":232.3},{"d":"2026-04-14","type":"Run","name":"Evening Run","seconds":2810,"km":9,"hr":125,"rss":38.9,"pw":235.2},{"d":"2026-04-14","type":"Run","name":"Morning Run","seconds":2247,"km":7.4,"hr":127,"rss":33.1,"pw":238.3},{"d":"2026-04-13","type":"Run","name":"Evening Run","seconds":2098,"km":6.7,"hr":123,"rss":26.6,"pw":230.3},{"d":"2026-04-12","type":"Run","name":"Morning Run","seconds":4796,"km":15.4,"hr":131,"rss":61.3,"pw":227.1},{"d":"2026-04-11","type":"Run","name":"Afternoon Run","seconds":1800,"km":5.6,"hr":124,"rss":21.5,"pw":225.9},{"d":"2026-04-11","type":"Run","name":"Morning Run","seconds":3713,"km":12,"hr":131,"rss":51.1,"pw":230.6},{"d":"2026-04-10","type":"Run","name":"Afternoon Run","seconds":2739,"km":7.8,"hr":115,"rss":23,"pw":203.8},{"d":"2026-04-09","type":"Run","name":"Evening Run","seconds":3996,"km":12.6,"hr":128,"rss":52,"pw":224},{"d":"2026-04-09","type":"Run","name":"Morning Run","seconds":1798,"km":5.4,"hr":128,"rss":19.1,"pw":218.4},{"d":"2026-04-08","type":"Run","name":"Evening Run","seconds":2690,"km":7.6,"hr":113,"rss":22.4,"pw":202.8},{"d":"2026-04-08","type":"Run","name":"Morning Run","seconds":1801,"km":5.6,"hr":121,"rss":20.8,"pw":223.9},{"d":"2026-04-07","type":"Run","name":"Evening Run","seconds":3895,"km":12.2,"hr":129,"rss":55.7,"pw":221.7},{"d":"2026-04-06","type":"Run","name":"Afternoon Run","seconds":3214,"km":10.8,"hr":132,"rss":49.2,"pw":237.3},{"d":"2026-04-06","type":"Run","name":"Morning Run","seconds":1834,"km":6,"hr":122,"rss":25.1,"pw":234.6},{"d":"2026-04-04","type":"Run","name":"Afternoon Run","seconds":3998,"km":13.2,"hr":132,"rss":59.8,"pw":235.6},{"d":"2026-03-29","type":"Run","name":"10km courir pour la vie","seconds":2714,"km":10.2,"hr":144,"rss":128.6,"pw":260.2},{"d":"2026-03-08","type":"Run","name":"Course Facile","seconds":4499,"km":13.5,"hr":118,"rss":45.7,"pw":213.2},{"d":"2026-03-07","type":"Run","name":"Run","seconds":3714,"km":12.4,"hr":129,"rss":50.8},{"d":"2026-03-07","type":"Run","name":"Morning Run","seconds":1788,"km":5.5,"hr":123,"rss":19,"pw":217.3},{"d":"2026-03-06","type":"Run","name":"Evening Run","seconds":2763,"km":7.7,"hr":113,"rss":21.7,"pw":199.2},{"d":"2026-03-06","type":"Run","name":"Course Facile","seconds":1796,"km":5.1,"hr":113,"rss":15.2,"pw":205},{"d":"2026-03-05","type":"Run","name":"Morning Run","seconds":1503,"km":4.6,"hr":120,"rss":16.1,"pw":219.4},{"d":"2026-03-04","type":"Run","name":"Course Facile","seconds":2702,"km":7.5,"hr":113,"rss":20.6,"pw":199.5},{"d":"2026-03-04","type":"Run","name":"Recuperation moderee","seconds":2104,"km":6.8,"hr":124,"rss":26,"pw":229.3},{"d":"2026-03-03","type":"Run","name":"Sub-T: 10x3'","seconds":2772,"km":8.4,"hr":122,"rss":35,"reps":[{"seconds":179,"pace":247,"hr":134,"peak":142,"metres":724,"finalMinuteHr":141,"rec":{"seconds":60,"pace":631,"hr":125}},{"seconds":180,"pace":248,"hr":136,"peak":145,"metres":726,"finalMinuteHr":144.6,"rec":{"seconds":60,"pace":663,"hr":129}},{"seconds":180,"pace":250,"hr":136,"peak":148,"metres":720,"finalMinuteHr":146.6,"rec":{"seconds":39,"pace":778,"hr":139}}],"pw":212.7},{"d":"2026-03-03","type":"Run","name":"Course Facile","seconds":1818,"km":5,"hr":113,"rss":13.7,"pw":197.9},{"d":"2026-03-02","type":"Run","name":"Recuperation moderee","seconds":2101,"km":6.4,"hr":124,"rss":22.9,"pw":219.1},{"d":"2026-03-01","type":"Run","name":"Course Facile","seconds":798,"km":2.4,"hr":122,"rss":0,"pw":238.7},{"d":"2026-03-01","type":"Run","name":"Estimation CP d'une course unique - EPR","seconds":1021,"km":3.3,"hr":129,"rss":0,"pw":229.9},{"d":"2026-02-28","type":"Run","name":"3/12 CP Test","seconds":4755,"km":14,"hr":120,"rss":97.7,"pw":207.8},{"d":"2026-02-28","type":"Run","name":"E","seconds":1809,"km":5.2,"hr":111,"rss":29.3,"pw":207.7},{"d":"2026-02-27","type":"Run","name":"E","seconds":2759,"km":8.1,"hr":120,"rss":47.8,"pw":210.5},{"d":"2026-02-25","type":"Run","name":"Afternoon Run","seconds":1804,"km":5.6,"hr":118,"rss":37.1,"pw":220.7},{"d":"2026-02-25","type":"Run","name":"E","seconds":1803,"km":5.3,"hr":110,"rss":29.3,"pw":208},{"d":"2026-02-24","type":"Run","name":"Sub-T: 10x3'","seconds":4037,"km":12.7,"hr":124,"rss":99.5,"reps":[{"seconds":179,"pace":259,"hr":131,"peak":138,"metres":692,"finalMinuteHr":137.5,"rec":{"seconds":60,"pace":449,"hr":127}},{"seconds":180,"pace":257,"hr":135,"peak":143,"metres":701,"finalMinuteHr":141,"rec":{"seconds":78,"pace":642,"hr":129}},{"seconds":180,"pace":257,"hr":135,"peak":143,"metres":701,"finalMinuteHr":141,"rec":{"seconds":60,"pace":488,"hr":130}},{"seconds":180,"pace":255,"hr":137,"peak":146,"metres":706,"finalMinuteHr":144.9,"rec":{"seconds":60,"pace":498,"hr":132}},{"seconds":180,"pace":253,"hr":138,"peak":146,"metres":712,"finalMinuteHr":145.3,"rec":{"seconds":60,"pace":525,"hr":132}},{"seconds":180,"pace":256,"hr":138,"peak":145,"metres":702,"finalMinuteHr":144.4,"rec":{"seconds":60,"pace":527,"hr":131}},{"seconds":180,"pace":254,"hr":137,"peak":146,"metres":708,"finalMinuteHr":144.9,"rec":{"seconds":60,"pace":525,"hr":133}},{"seconds":180,"pace":254,"hr":138,"peak":147,"metres":708,"finalMinuteHr":144.9,"rec":{"seconds":60,"pace":536,"hr":132}},{"seconds":180,"pace":254,"hr":137,"peak":146,"metres":708,"finalMinuteHr":144.9,"rec":{"seconds":60,"pace":503,"hr":130}},{"seconds":180,"pace":253,"hr":117,"peak":146,"metres":712,"finalMinuteHr":145.3,"rec":{"seconds":60,"pace":757,"hr":115}}],"pw":220.7},{"d":"2026-02-24","type":"Run","name":"E","seconds":1801,"km":5.3,"hr":111,"rss":31,"pw":209.9},{"d":"2026-02-23","type":"Run","name":"E","seconds":1963,"km":5.3,"hr":107,"rss":25.3,"pw":194.1},{"d":"2026-02-21","type":"Run","name":"Sub-T: 3x10","seconds":3592,"km":11.7,"hr":121,"rss":86.2,"reps":[{"seconds":599,"pace":277,"hr":127,"peak":134,"metres":2164,"finalMinuteHr":132.3,"rec":{"seconds":121,"pace":503,"hr":109}},{"seconds":600,"pace":285,"hr":127,"peak":131,"metres":2108,"finalMinuteHr":129.1,"rec":{"seconds":90,"pace":415,"hr":115}},{"seconds":600,"pace":286,"hr":127,"peak":132,"metres":2096,"finalMinuteHr":128.8,"rec":{"seconds":90,"pace":398,"hr":116}}],"pw":228.8},{"d":"2026-02-21","type":"Run","name":"E","seconds":1409,"km":4.2,"hr":111,"rss":26.6,"pw":215.9},{"d":"2026-02-20","type":"Run","name":"Sub-T: 5x6","seconds":3611,"km":11.9,"hr":124,"rss":100.9,"reps":[{"seconds":360,"pace":269,"hr":130,"peak":136,"metres":1339,"finalMinuteHr":134.4,"rec":{"seconds":60,"pace":511,"hr":122}},{"seconds":360,"pace":274,"hr":131,"peak":136,"metres":1316,"finalMinuteHr":134.5,"rec":{"seconds":60,"pace":713,"hr":116}},{"seconds":360,"pace":271,"hr":131,"peak":136,"metres":1330,"finalMinuteHr":134.8,"rec":{"seconds":60,"pace":756,"hr":118}},{"seconds":360,"pace":272,"hr":130,"peak":135,"metres":1322,"finalMinuteHr":134.3,"rec":{"seconds":60,"pace":792,"hr":117}},{"seconds":360,"pace":266,"hr":131,"peak":137,"metres":1352,"finalMinuteHr":134.6,"rec":{"seconds":60,"pace":748,"hr":117}}],"pw":234.8},{"d":"2026-02-20","type":"Run","name":"Morning Run","seconds":1824,"km":5.6,"hr":115,"rss":37.4,"pw":208.7},{"d":"2026-02-19","type":"Run","name":"Morning Run","seconds":1823,"km":5.5,"hr":111,"rss":32.7,"pw":203.9},{"d":"2026-02-18","type":"Run","name":"Morning Run","seconds":1803,"km":5.4,"hr":107,"rss":31.3,"pw":196.8},{"d":"2026-02-17","type":"Run","name":"Evening Run","seconds":3999,"km":12.7,"hr":121,"rss":104.4,"pw":212.4},{"d":"2026-02-17","type":"Run","name":"Morning Run","seconds":1798,"km":5,"hr":96,"rss":25.1,"pw":183.5},{"d":"2026-02-15","type":"Run","name":"Morning Run","seconds":4465,"km":13.3,"hr":114,"rss":80.3,"pw":197.9},{"d":"2026-02-14","type":"Run","name":"Afternoon Run","seconds":3660,"km":11.6,"hr":123,"rss":97.2,"pw":213.4},{"d":"2026-02-14","type":"Run","name":"Morning Run","seconds":1803,"km":5.3,"hr":110,"rss":29.5,"pw":197.2},{"d":"2026-02-13","type":"Run","name":"Evening Run","seconds":2736,"km":7.1,"hr":105,"rss":28.5,"pw":171.3},{"d":"2026-02-12","type":"Run","name":"Morning Run","seconds":1802,"km":5.1,"hr":108,"rss":25.9,"pw":191.2},{"d":"2026-02-11","type":"Run","name":"Evening Run","seconds":2108,"km":6.2,"hr":112,"rss":35.3,"pw":199.5},{"d":"2026-02-11","type":"Run","name":"Morning Run","seconds":1828,"km":5,"hr":112,"rss":27,"pw":189.3},{"d":"2026-02-10","type":"Run","name":"Evening Run","seconds":3939,"km":12.6,"hr":123,"rss":102.9,"pw":214.6},{"d":"2026-02-08","type":"Run","name":"Morning Run","seconds":4732,"km":16.1,"hr":129,"rss":137.3,"pw":229.4},{"d":"2026-02-07","type":"Run","name":"Afternoon Run","seconds":2096,"km":7.7,"hr":134,"rss":78.2,"pw":218.3},{"d":"2026-02-06","type":"Run","name":"Evening Run","seconds":2125,"km":5.8,"hr":107,"rss":26,"pw":179.7},{"d":"2026-02-05","type":"Run","name":"Evening Run","seconds":2470,"km":8.2,"hr":123,"rss":69.7,"pw":182.7},{"d":"2026-02-04","type":"Run","name":"Evening Run","seconds":2779,"km":7.4,"hr":106,"rss":33.7,"pw":177.7},{"d":"2026-02-03","type":"Run","name":"Evening Run","seconds":4158,"km":11.9,"hr":113,"rss":80,"pw":191.5},{"d":"2026-02-02","type":"Run","name":"Evening Run","seconds":1816,"km":5.7,"hr":116,"rss":36.5,"pw":209.6},{"d":"2026-02-01","type":"Run","name":"Morning Run","seconds":4791,"km":15.3,"hr":123,"rss":109.3,"pw":209.7},{"d":"2026-01-31","type":"Run","name":"Afternoon Run","seconds":3830,"km":12.8,"hr":129,"rss":111.6,"pw":219.6},{"d":"2026-01-29","type":"Run","name":"Evening Run","seconds":3921,"km":12.7,"hr":127,"rss":123.5,"pw":227.4},{"d":"2026-01-28","type":"Run","name":"Noon Run","seconds":2706,"km":8.4,"hr":119,"rss":55.2,"pw":210.1},{"d":"2026-01-27","type":"Run","name":"Afternoon Run","seconds":3922,"km":12,"hr":119,"rss":102.6,"pw":214.6},{"d":"2026-01-25","type":"Run","name":"Morning Run","seconds":4629,"km":15,"hr":125,"rss":110,"pw":208.8},{"d":"2026-01-24","type":"Run","name":"Afternoon Run","seconds":3702,"km":11.1,"hr":117,"rss":84.9,"pw":213.3},{"d":"2026-01-23","type":"Run","name":"Evening Run","seconds":2780,"km":7.3,"hr":102,"rss":30.7,"pw":169.5},{"d":"2026-01-22","type":"Run","name":"Evening Run","seconds":3845,"km":12,"hr":125,"rss":119.2,"pw":218.9},{"d":"2026-01-21","type":"Run","name":"Evening Run","seconds":2711,"km":8,"hr":113,"rss":48.2,"pw":201.1},{"d":"2026-01-20","type":"Run","name":"Evening Run","seconds":3825,"km":11.9,"hr":121,"rss":105.3,"pw":215.9},{"d":"2026-01-19","type":"Run","name":"Evening Run","seconds":1818,"km":5.5,"hr":114,"rss":32.2,"pw":203.3},{"d":"2026-01-18","type":"Run","name":"Morning Run","seconds":4923,"km":15.5,"hr":121,"rss":105.2,"pw":200.6},{"d":"2026-01-17","type":"Run","name":"Morning Run","seconds":3723,"km":11.8,"hr":125,"rss":108.1,"pw":220.9},{"d":"2026-01-16","type":"Run","name":"Evening Run","seconds":2700,"km":7.2,"hr":108,"rss":32.1,"pw":174.1},{"d":"2026-01-15","type":"Run","name":"Evening Run","seconds":3962,"km":12.8,"hr":129,"rss":128.8,"pw":225.5},{"d":"2026-01-14","type":"Run","name":"Evening Run","seconds":2717,"km":8.3,"hr":121,"rss":53.4,"pw":203.4},{"d":"2026-01-13","type":"Run","name":"Morning Run","seconds":3495,"km":11.1,"hr":125,"rss":101.8,"pw":223.7},{"d":"2026-01-12","type":"Run","name":"Morning Run","seconds":1811,"km":5.3,"hr":117,"rss":30.5,"pw":193.8},{"d":"2026-01-11","type":"Run","name":"Morning Run","seconds":4790,"km":14.6,"hr":122,"rss":95.5,"pw":196.3},{"d":"2026-01-10","type":"Run","name":"Morning Run","seconds":4053,"km":12.1,"hr":121,"rss":118.1,"pw":208.8},{"d":"2026-01-09","type":"Run","name":"Evening Run","seconds":2725,"km":7.1,"hr":107,"rss":28.7,"pw":167.1},{"d":"2026-01-08","type":"Run","name":"Evening Run","seconds":3721,"km":12,"hr":127,"rss":119.4,"pw":232.5},{"d":"2026-01-07","type":"Run","name":"Evening Run","seconds":2768,"km":7.2,"hr":0,"rss":44.2,"pw":192.3},{"d":"2026-01-06","type":"Run","name":"Evening Run","seconds":3507,"km":11.3,"hr":128,"rss":109,"pw":230.4},{"d":"2026-01-05","type":"Run","name":"Evening Run","seconds":1793,"km":5.3,"hr":117,"rss":38.2,"pw":207.5},{"d":"2026-01-04","type":"Run","name":"Morning Run","seconds":5408,"km":16.7,"hr":123,"rss":114.8,"pw":224.4},{"d":"2026-01-03","type":"Run","name":"Afternoon Run","seconds":3609,"km":11.8,"hr":133,"rss":98.2,"pw":234},{"d":"2026-01-02","type":"Run","name":"Afternoon Run","seconds":2712,"km":8.5,"hr":123,"rss":62.7,"pw":222.3},{"d":"2026-01-01","type":"Run","name":"Afternoon Run","seconds":3759,"km":12.7,"hr":131,"rss":116.5,"pw":240.8},{"d":"2025-12-29","type":"Run","name":"Afternoon Run","seconds":2712,"km":8.4,"hr":123,"rss":59.2,"pw":218},{"d":"2025-12-28","type":"Run","name":"Afternoon Run","seconds":4637,"km":14,"hr":119,"rss":98.4,"pw":217.3},{"d":"2025-12-27","type":"Run","name":"Afternoon Run","seconds":3857,"km":12.2,"hr":127,"rss":101.9,"pw":222.7},{"d":"2025-12-27","type":"Run","name":"Morning Run","seconds":1858,"km":5.4,"hr":115,"rss":33.7,"pw":207.9},{"d":"2025-12-26","type":"Run","name":"Evening Run","seconds":1820,"km":5.4,"hr":116,"rss":34.4,"pw":210.1},{"d":"2025-12-25","type":"Run","name":"Morning Run","seconds":4035,"km":12.4,"hr":124,"rss":108.7,"pw":217.8},{"d":"2025-12-24","type":"Run","name":"Afternoon Run","seconds":2727,"km":7.5,"hr":112,"rss":46.9,"pw":203},{"d":"2025-12-23","type":"Run","name":"Evening Run","seconds":3868,"km":11.4,"hr":121,"rss":87.5,"pw":211.7},{"d":"2025-12-22","type":"Run","name":"Evening Run","seconds":2722,"km":7.6,"hr":113,"rss":44.6,"pw":202.4},{"d":"2025-12-21","type":"Run","name":"Morning Run","seconds":5151,"km":15,"hr":118,"rss":92.9,"pw":208.7},{"d":"2025-12-20","type":"Run","name":"Morning Run","seconds":3539,"km":10.6,"hr":118,"rss":79.2,"pw":211.5},{"d":"2025-12-18","type":"Run","name":"Afternoon Run","seconds":3771,"km":11.3,"hr":120,"rss":87.7,"pw":213},{"d":"2025-12-18","type":"Run","name":"Morning Run","seconds":1826,"km":5,"hr":109,"rss":28.2,"pw":198.6},{"d":"2025-12-17","type":"Run","name":"Morning Run","seconds":1810,"km":4,"hr":99,"rss":12.9,"pw":159.6},{"d":"2025-12-16","type":"Run","name":"Afternoon Run","seconds":4129,"km":11.7,"hr":118,"rss":86.2,"pw":201.7},{"d":"2025-12-16","type":"Run","name":"Morning Run","seconds":1817,"km":4.9,"hr":111,"rss":25.1,"pw":193.8},{"d":"2025-12-15","type":"Run","name":"Morning Run","seconds":1817,"km":4.9,"hr":111,"rss":25.1,"pw":193.9},{"d":"2025-12-14","type":"Run","name":"Friel","seconds":3960,"km":12.9,"hr":128,"rss":119.7,"pw":232.3},{"d":"2025-12-13","type":"Run","name":"Intervalles Modere","seconds":1870,"km":5.3,"hr":120,"rss":56.8,"pw":225.1},{"d":"2025-12-13","type":"Run","name":"3/12 CP Test","seconds":1862,"km":4.9,"hr":116,"rss":58,"pw":210.5},{"d":"2025-12-12","type":"Run","name":"E","seconds":1808,"km":4.6,"hr":108,"rss":19.8,"pw":179.9},{"d":"2025-12-11","type":"Run","name":"Sub-T: 5x6","seconds":3608,"km":11.1,"hr":126,"rss":99.2,"reps":[{"seconds":359,"pace":279,"hr":131,"peak":139,"metres":1289,"finalMinuteHr":137.9,"rec":{"seconds":60,"pace":822,"hr":121}},{"seconds":360,"pace":274,"hr":134,"peak":142,"metres":1314,"finalMinuteHr":140.2,"rec":{"seconds":60,"pace":882,"hr":123}},{"seconds":360,"pace":268,"hr":138,"peak":144,"metres":1343,"finalMinuteHr":143.2,"rec":{"seconds":60,"pace":822,"hr":125}},{"seconds":360,"pace":270,"hr":137,"peak":144,"metres":1331,"finalMinuteHr":142.3,"rec":{"seconds":60,"pace":845,"hr":128}},{"seconds":360,"pace":263,"hr":141,"peak":146,"metres":1370,"finalMinuteHr":145.9,"rec":{"seconds":60,"pace":769,"hr":129}}],"pw":219.2},{"d":"2025-12-11","type":"Run","name":"E","seconds":1801,"km":4.8,"hr":114,"rss":14.8,"pw":190.9},{"d":"2025-12-10","type":"Run","name":"E","seconds":2705,"km":8.3,"hr":124,"rss":37.3,"pw":221.1},{"d":"2025-12-09","type":"Run","name":"Sub-T: 10x3'","seconds":4140,"km":12.1,"hr":124,"rss":64.3,"reps":[{"seconds":180,"pace":266,"hr":131,"peak":141,"metres":676,"finalMinuteHr":139.7,"rec":{"seconds":60,"pace":667,"hr":124}},{"seconds":180,"pace":262,"hr":135,"peak":145,"metres":686,"finalMinuteHr":144.2,"rec":{"seconds":60,"pace":531,"hr":130}},{"seconds":180,"pace":264,"hr":137,"peak":145,"metres":683,"finalMinuteHr":144.6,"rec":{"seconds":60,"pace":508,"hr":135}},{"seconds":180,"pace":259,"hr":138,"peak":146,"metres":695,"finalMinuteHr":145.4,"rec":{"seconds":60,"pace":462,"hr":137}},{"seconds":180,"pace":258,"hr":139,"peak":147,"metres":698,"finalMinuteHr":146,"rec":{"seconds":60,"pace":789,"hr":130}},{"seconds":180,"pace":257,"hr":137,"peak":146,"metres":701,"finalMinuteHr":145.2,"rec":{"seconds":60,"pace":811,"hr":129}},{"seconds":180,"pace":256,"hr":137,"peak":146,"metres":702,"finalMinuteHr":145.6,"rec":{"seconds":67,"pace":957,"hr":129}},{"seconds":180,"pace":257,"hr":137,"peak":147,"metres":701,"finalMinuteHr":145.2,"rec":{"seconds":60,"pace":845,"hr":130}},{"seconds":180,"pace":251,"hr":138,"peak":149,"metres":718,"finalMinuteHr":148.1,"rec":{"seconds":60,"pace":732,"hr":131}},{"seconds":180,"pace":247,"hr":140,"peak":151,"metres":729,"finalMinuteHr":149.6,"rec":{"seconds":60,"pace":845,"hr":133}}],"pw":206.2},{"d":"2025-12-09","type":"Run","name":"E","seconds":1897,"km":5,"hr":108,"rss":15.2,"pw":190.6},{"d":"2025-12-08","type":"Run","name":"E","seconds":1805,"km":5.3,"hr":116,"rss":21.7,"pw":212.8},{"d":"2025-12-07","type":"Run","name":"90:00 Long Run","seconds":4606,"km":12.4,"hr":116,"rss":44.7,"pw":191.1},{"d":"2025-12-06","type":"Run","name":"E","seconds":1794,"km":5.4,"hr":123,"rss":24.1,"pw":217.5},{"d":"2025-12-06","type":"Run","name":"Sub-T: 5x6","seconds":3667,"km":11.2,"hr":128,"rss":60.6,"reps":[{"seconds":300,"pace":270,"hr":135,"peak":143,"metres":1111,"finalMinuteHr":141.7,"rec":{"seconds":60,"pace":800,"hr":127}},{"seconds":300,"pace":260,"hr":140,"peak":146,"metres":1153,"finalMinuteHr":145.2,"rec":{"seconds":60,"pace":759,"hr":131}},{"seconds":300,"pace":262,"hr":141,"peak":147,"metres":1143,"finalMinuteHr":146.4,"rec":{"seconds":61,"pace":641,"hr":134}},{"seconds":300,"pace":259,"hr":143,"peak":149,"metres":1159,"finalMinuteHr":148.2,"rec":{"seconds":60,"pace":667,"hr":134}},{"seconds":300,"pace":263,"hr":142,"peak":149,"metres":1141,"finalMinuteHr":147.3,"rec":{"seconds":60,"pace":652,"hr":133}}],"pw":214.6},{"d":"2025-12-05","type":"Run","name":"E 30","seconds":1805,"km":5.3,"hr":112,"rss":21.9,"pw":213.8},{"d":"2025-12-04","type":"Run","name":"Morning Run","seconds":1821,"km":5,"hr":115,"rss":17.6,"pw":200},{"d":"2025-12-02","type":"Run","name":"Sub-T: 10x3'","seconds":4126,"km":11.8,"hr":129,"rss":66.7,"reps":[{"seconds":180,"pace":258,"hr":140,"peak":147,"metres":699,"finalMinuteHr":145.5,"rec":{"seconds":60,"pace":811,"hr":132}},{"seconds":180,"pace":252,"hr":141,"peak":151,"metres":713,"finalMinuteHr":150.5,"rec":{"seconds":60,"pace":811,"hr":136}},{"seconds":180,"pace":258,"hr":141,"peak":150,"metres":698,"finalMinuteHr":149.3,"rec":{"seconds":60,"pace":769,"hr":136}},{"seconds":180,"pace":260,"hr":141,"peak":151,"metres":691,"finalMinuteHr":150,"rec":{"seconds":60,"pace":857,"hr":137}},{"seconds":180,"pace":258,"hr":141,"peak":151,"metres":699,"finalMinuteHr":145.5,"rec":{"seconds":60,"pace":870,"hr":135}},{"seconds":180,"pace":258,"hr":141,"peak":151,"metres":699,"finalMinuteHr":145.5,"rec":{"seconds":60,"pace":870,"hr":134}},{"seconds":180,"pace":258,"hr":142,"peak":151,"metres":698,"finalMinuteHr":149.3,"rec":{"seconds":60,"pace":938,"hr":134}},{"seconds":180,"pace":255,"hr":143,"peak":152,"metres":707,"finalMinuteHr":150.7,"rec":{"seconds":61,"pace":953,"hr":135}},{"seconds":180,"pace":256,"hr":142,"peak":151,"metres":703,"finalMinuteHr":150.9,"rec":{"seconds":60,"pace":896,"hr":135}},{"seconds":180,"pace":255,"hr":143,"peak":153,"metres":707,"finalMinuteHr":150.7,"rec":{"seconds":60,"pace":714,"hr":135}}],"pw":199.1},{"d":"2025-11-30","type":"Run","name":"Course facile","seconds":4496,"km":13.2,"hr":122,"rss":50.2,"pw":209.1},{"d":"2025-11-29","type":"Run","name":"Sub-T: 3x10","seconds":3429,"km":10.4,"hr":125,"rss":53.9,"reps":[{"seconds":599,"pace":278,"hr":143,"peak":144,"metres":2157,"finalMinuteHr":137.9,"rec":{"seconds":90,"pace":750,"hr":127}},{"seconds":600,"pace":272,"hr":111,"peak":111,"metres":2208,"finalMinuteHr":111,"rec":{"seconds":90,"pace":865,"hr":127}},{"seconds":600,"pace":272,"hr":143,"peak":143,"metres":2208,"finalMinuteHr":111,"rec":{"seconds":90,"pace":563,"hr":138}}],"pw":216.1},{"d":"2025-11-28","type":"Run","name":"E","seconds":2703,"km":8,"hr":121,"rss":33.1,"pw":213.8},{"d":"2025-11-26","type":"Run","name":"E","seconds":2701,"km":7.5,"hr":116,"rss":25.3,"pw":198.9},{"d":"2025-11-25","type":"Run","name":"Sub-T: 10x3'","seconds":4012,"km":11.7,"hr":134,"rss":62.9,"reps":[{"seconds":179,"pace":269,"hr":0,"peak":0,"metres":665,"finalMinuteHr":0,"rec":{"seconds":60,"pace":769,"hr":115}},{"seconds":180,"pace":258,"hr":142,"peak":150,"metres":699,"finalMinuteHr":149.4,"rec":{"seconds":60,"pace":517,"hr":143}},{"seconds":180,"pace":262,"hr":145,"peak":152,"metres":686,"finalMinuteHr":150.9,"rec":{"seconds":60,"pace":612,"hr":139}},{"seconds":180,"pace":256,"hr":128,"peak":129,"metres":702,"finalMinuteHr":129,"rec":{"seconds":60,"pace":488,"hr":129}},{"seconds":180,"pace":259,"hr":147,"peak":154,"metres":694,"finalMinuteHr":152.6,"rec":{"seconds":60,"pace":508,"hr":147}},{"seconds":180,"pace":259,"hr":148,"peak":155,"metres":694,"finalMinuteHr":152.6,"rec":{"seconds":60,"pace":526,"hr":144}},{"seconds":180,"pace":258,"hr":148,"peak":156,"metres":697,"finalMinuteHr":154.6,"rec":{"seconds":60,"pace":508,"hr":145}},{"seconds":180,"pace":256,"hr":147,"peak":155,"metres":702,"finalMinuteHr":129,"rec":{"seconds":60,"pace":508,"hr":143}},{"seconds":180,"pace":261,"hr":148,"peak":155,"metres":690,"finalMinuteHr":154.1,"rec":{"seconds":61,"pace":535,"hr":144}},{"seconds":180,"pace":258,"hr":146,"peak":155,"metres":698,"finalMinuteHr":154.6,"rec":{"seconds":60,"pace":619,"hr":139}}],"pw":205.2},{"d":"2025-11-16","type":"Run","name":"90:00 Long Run","seconds":2695,"km":7.5,"hr":110,"rss":26.8,"pw":198.3},{"d":"2025-11-15","type":"Run","name":"Sub-T: 3x10","seconds":3364,"km":10.5,"hr":130,"rss":55.1,"reps":[{"seconds":600,"pace":276,"hr":137,"peak":143,"metres":2175,"finalMinuteHr":142.2,"rec":{"seconds":90,"pace":709,"hr":119}},{"seconds":600,"pace":269,"hr":141,"peak":146,"metres":2232,"finalMinuteHr":144.8,"rec":{"seconds":90,"pace":776,"hr":122}},{"seconds":600,"pace":269,"hr":141,"peak":146,"metres":2227,"finalMinuteHr":145.3,"rec":{"seconds":90,"pace":682,"hr":121}}],"pw":220.9},{"d":"2025-11-14","type":"Run","name":"E","seconds":2680,"km":7.3,"hr":115,"rss":23.2,"pw":193.7},{"d":"2025-11-13","type":"Run","name":"Sub-T: 5x6","seconds":3561,"km":11.3,"hr":128,"rss":62.5,"reps":[{"seconds":360,"pace":266,"hr":122,"peak":123,"metres":1351,"finalMinuteHr":123,"rec":{"seconds":60,"pace":723,"hr":123}},{"seconds":360,"pace":259,"hr":128,"peak":148,"metres":1391,"finalMinuteHr":146.4,"rec":{"seconds":60,"pace":811,"hr":136}},{"seconds":360,"pace":255,"hr":144,"peak":150,"metres":1412,"finalMinuteHr":148.7,"rec":{"seconds":60,"pace":882,"hr":135}},{"seconds":360,"pace":262,"hr":143,"peak":149,"metres":1375,"finalMinuteHr":147.4,"rec":{"seconds":60,"pace":750,"hr":134}},{"seconds":362,"pace":265,"hr":142,"peak":148,"metres":1368,"finalMinuteHr":146.7,"rec":{"seconds":60,"pace":698,"hr":132}}],"pw":222.4},{"d":"2025-11-13","type":"Run","name":"Morning Run","seconds":1550,"km":4.2,"hr":113,"rss":13,"pw":191.8},{"d":"2025-11-12","type":"Run","name":"E","seconds":1573,"km":4.2,"hr":112,"rss":13.5,"pw":193.4},{"d":"2025-11-11","type":"Run","name":"Sub-T: 10x3'","seconds":3671,"km":11.4,"hr":127,"rss":68.2,"reps":[{"seconds":179,"pace":262,"hr":131,"peak":138,"metres":682,"finalMinuteHr":136.5,"rec":{"seconds":77,"pace":951,"hr":120}},{"seconds":180,"pace":254,"hr":133,"peak":145,"metres":710,"finalMinuteHr":143.8,"rec":{"seconds":60,"pace":882,"hr":128}},{"seconds":180,"pace":255,"hr":137,"peak":146,"metres":707,"finalMinuteHr":144.8,"rec":{"seconds":60,"pace":800,"hr":129}},{"seconds":180,"pace":255,"hr":136,"peak":147,"metres":706,"finalMinuteHr":145.8,"rec":{"seconds":715,"pace":2771,"hr":122}},{"seconds":179,"pace":255,"hr":130,"peak":143,"metres":701,"finalMinuteHr":141.9,"rec":{"seconds":60,"pace":779,"hr":127}},{"seconds":180,"pace":254,"hr":137,"peak":147,"metres":710,"finalMinuteHr":143.8,"rec":{"seconds":60,"pace":759,"hr":131}},{"seconds":180,"pace":258,"hr":139,"peak":147,"metres":698,"finalMinuteHr":146.1,"rec":{"seconds":97,"pace":678,"hr":121}},{"seconds":180,"pace":254,"hr":137,"peak":148,"metres":708,"finalMinuteHr":147.3,"rec":{"seconds":60,"pace":732,"hr":131}},{"seconds":180,"pace":252,"hr":141,"peak":149,"metres":715,"finalMinuteHr":148.3,"rec":{"seconds":60,"pace":789,"hr":131}},{"seconds":180,"pace":251,"hr":141,"peak":149,"metres":716,"finalMinuteHr":148.4,"rec":{"seconds":60,"pace":659,"hr":131}}],"pw":217.4},{"d":"2025-11-10","type":"Run","name":"E25","seconds":1504,"km":4,"hr":115,"rss":12.6,"pw":192.2},{"d":"2025-11-09","type":"Run","name":"Course longue Facile","seconds":4509,"km":12.4,"hr":117,"rss":41.6,"pw":197.7},{"d":"2025-11-08","type":"Run","name":"Sub-T: 3x10","seconds":3271,"km":10.5,"hr":131,"rss":56,"reps":[{"seconds":600,"pace":277,"hr":137,"peak":146,"metres":2164,"finalMinuteHr":144.4,"rec":{"seconds":90,"pace":667,"hr":122}},{"seconds":600,"pace":276,"hr":140,"peak":146,"metres":2174,"finalMinuteHr":144.5,"rec":{"seconds":90,"pace":497,"hr":129}},{"seconds":600,"pace":271,"hr":143,"peak":148,"metres":2211,"finalMinuteHr":146.3,"rec":{"seconds":118,"pace":959,"hr":122}}],"pw":227},{"d":"2025-11-07","type":"Run","name":"E","seconds":3001,"km":8.4,"hr":112,"rss":30.1,"pw":202},{"d":"2025-11-06","type":"Run","name":"Sub-T: 5x6","seconds":3602,"km":11.5,"hr":126,"rss":61,"reps":[{"seconds":359,"pace":264,"hr":133,"peak":142,"metres":1361,"finalMinuteHr":139.2,"rec":{"seconds":60,"pace":674,"hr":124}},{"seconds":360,"pace":264,"hr":136,"peak":144,"metres":1362,"finalMinuteHr":142.2,"rec":{"seconds":60,"pace":659,"hr":128}},{"seconds":360,"pace":263,"hr":137,"peak":143,"metres":1371,"finalMinuteHr":142.1,"rec":{"seconds":60,"pace":612,"hr":129}},{"seconds":360,"pace":266,"hr":137,"peak":144,"metres":1355,"finalMinuteHr":142.7,"rec":{"seconds":60,"pace":659,"hr":128}},{"seconds":360,"pace":264,"hr":137,"peak":144,"metres":1362,"finalMinuteHr":142.2,"rec":{"seconds":60,"pace":759,"hr":128}}],"pw":223.3},{"d":"2025-11-05","type":"Run","name":"E","seconds":3025,"km":8.5,"hr":113,"rss":29.2,"pw":200.4},{"d":"2025-11-04","type":"Run","name":"Sub-T: 10x3'","seconds":3931,"km":12.1,"hr":127,"rss":67.6,"reps":[{"seconds":180,"pace":265,"hr":130,"peak":139,"metres":678,"finalMinuteHr":137.9,"rec":{"seconds":60,"pace":789,"hr":122}},{"seconds":180,"pace":260,"hr":133,"peak":143,"metres":693,"finalMinuteHr":141.5,"rec":{"seconds":60,"pace":732,"hr":128}},{"seconds":180,"pace":259,"hr":135,"peak":145,"metres":694,"finalMinuteHr":143.5,"rec":{"seconds":60,"pace":759,"hr":131}},{"seconds":180,"pace":258,"hr":137,"peak":145,"metres":697,"finalMinuteHr":144.3,"rec":{"seconds":60,"pace":619,"hr":131}},{"seconds":180,"pace":259,"hr":138,"peak":146,"metres":696,"finalMinuteHr":145.2,"rec":{"seconds":60,"pace":714,"hr":131}},{"seconds":180,"pace":259,"hr":137,"peak":146,"metres":695,"finalMinuteHr":145.3,"rec":{"seconds":60,"pace":811,"hr":130}},{"seconds":180,"pace":256,"hr":137,"peak":146,"metres":704,"finalMinuteHr":145.6,"rec":{"seconds":60,"pace":800,"hr":131}},{"seconds":180,"pace":258,"hr":138,"peak":146,"metres":698,"finalMinuteHr":145.1,"rec":{"seconds":60,"pace":759,"hr":132}},{"seconds":180,"pace":259,"hr":136,"peak":146,"metres":696,"finalMinuteHr":145.2,"rec":{"seconds":60,"pace":857,"hr":131}},{"seconds":180,"pace":255,"hr":136,"peak":146,"metres":705,"finalMinuteHr":144.8,"rec":{"seconds":60,"pace":632,"hr":132}}],"pw":216.2},{"d":"2025-11-02","type":"Run","name":"Course longue Tres facile","seconds":4491,"km":10.5,"hr":105,"rss":23,"pw":165.8},{"d":"2025-11-01","type":"Run","name":"Sub-T: 3x10","seconds":3531,"km":11,"hr":128,"rss":55.8,"reps":[{"seconds":599,"pace":280,"hr":135,"peak":141,"metres":2137,"finalMinuteHr":139,"rec":{"seconds":90,"pace":811,"hr":118}},{"seconds":600,"pace":277,"hr":138,"peak":142,"metres":2164,"finalMinuteHr":141.4,"rec":{"seconds":90,"pace":789,"hr":119}},{"seconds":600,"pace":272,"hr":139,"peak":144,"metres":2204,"finalMinuteHr":142.3,"rec":{"seconds":90,"pace":756,"hr":120}}],"pw":218.9},{"d":"2025-11-01","type":"Run","name":"Course de recuperation Tres facile","seconds":1512,"km":4.4,"hr":117,"rss":16.4,"pw":206.8},{"d":"2025-10-31","type":"Run","name":"Course facile","seconds":1625,"km":4.7,"hr":120,"rss":19.1,"pw":211.6},{"d":"2025-10-30","type":"Run","name":"Sub-T: 5x6","seconds":3572,"km":10.3,"hr":122,"rss":51.3,"reps":[{"seconds":360,"pace":275,"hr":131,"peak":139,"metres":1309,"finalMinuteHr":138.2,"rec":{"seconds":60,"pace":769,"hr":122}},{"seconds":360,"pace":268,"hr":136,"peak":144,"metres":1343,"finalMinuteHr":143.2,"rec":{"seconds":60,"pace":779,"hr":124}},{"seconds":361,"pace":267,"hr":139,"peak":144,"metres":1351,"finalMinuteHr":143.1,"rec":{"seconds":59,"pace":766,"hr":128}},{"seconds":360,"pace":264,"hr":140,"peak":146,"metres":1364,"finalMinuteHr":143.9,"rec":{"seconds":60,"pace":769,"hr":128}},{"seconds":360,"pace":264,"hr":140,"peak":145,"metres":1364,"finalMinuteHr":143.9,"rec":{"seconds":60,"pace":750,"hr":129}}],"pw":201.8},{"d":"2025-10-30","type":"Run","name":"Course de recuperation Tres facile","seconds":1500,"km":3.9,"hr":108,"rss":10.7,"pw":183.2},{"d":"2025-10-28","type":"Run","name":"Sub-T: 10x3'","seconds":4137,"km":11.6,"hr":121,"rss":60,"reps":[{"seconds":180,"pace":262,"hr":129,"peak":138,"metres":686,"finalMinuteHr":137.3,"rec":{"seconds":60,"pace":1000,"hr":120}},{"seconds":180,"pace":261,"hr":134,"peak":142,"metres":689,"finalMinuteHr":141.7,"rec":{"seconds":64,"pace":901,"hr":125}},{"seconds":180,"pace":258,"hr":136,"peak":144,"metres":697,"finalMinuteHr":144,"rec":{"seconds":60,"pace":845,"hr":127}},{"seconds":180,"pace":260,"hr":136,"peak":144,"metres":691,"finalMinuteHr":143.8,"rec":{"seconds":60,"pace":857,"hr":129}},{"seconds":180,"pace":259,"hr":136,"peak":144,"metres":695,"finalMinuteHr":143.7,"rec":{"seconds":64,"pace":928,"hr":128}},{"seconds":180,"pace":255,"hr":136,"peak":146,"metres":705,"finalMinuteHr":145.4,"rec":{"seconds":60,"pace":822,"hr":128}},{"seconds":180,"pace":257,"hr":138,"peak":146,"metres":700,"finalMinuteHr":145.4,"rec":{"seconds":60,"pace":811,"hr":129}},{"seconds":180,"pace":258,"hr":137,"peak":147,"metres":699,"finalMinuteHr":145.4,"rec":{"seconds":65,"pace":1000,"hr":128}},{"seconds":180,"pace":258,"hr":137,"peak":146,"metres":699,"finalMinuteHr":145.4,"rec":{"seconds":60,"pace":923,"hr":130}},{"seconds":180,"pace":255,"hr":138,"peak":146,"metres":706,"finalMinuteHr":145.3,"rec":{"seconds":69,"pace":802,"hr":124}}],"pw":194.7},{"d":"2025-10-26","type":"Run","name":"E SL","seconds":4495,"km":10.3,"hr":108,"rss":20.9,"pw":161.6},{"d":"2025-10-25","type":"Run","name":"Sub-T: 3x10","seconds":3290,"km":10.2,"hr":129,"rss":57,"reps":[{"seconds":624,"pace":283,"hr":135,"peak":146,"metres":2206,"finalMinuteHr":145.2,"rec":{"seconds":90,"pace":776,"hr":124}},{"seconds":600,"pace":267,"hr":143,"peak":149,"metres":2249,"finalMinuteHr":148.3,"rec":{"seconds":90,"pace":783,"hr":127}},{"seconds":600,"pace":271,"hr":143,"peak":149,"metres":2215,"finalMinuteHr":147.9,"rec":{"seconds":146,"pace":1315,"hr":119}}],"pw":219.7},{"d":"2025-10-24","type":"Run","name":"Course de recuperation Facile","seconds":3089,"km":9.6,"hr":123,"rss":43.8,"pw":222.5},{"d":"2025-10-23","type":"Run","name":"Sub-T: 5x6","seconds":3333,"km":10.3,"hr":127,"rss":65.2,"reps":[{"seconds":360,"pace":288,"hr":131,"peak":139,"metres":1249,"finalMinuteHr":137.5,"rec":{"seconds":90,"pace":1034,"hr":106}},{"seconds":360,"pace":286,"hr":131,"peak":138,"metres":1257,"finalMinuteHr":136.7,"rec":{"seconds":60,"pace":619,"hr":126}},{"seconds":360,"pace":284,"hr":135,"peak":141,"metres":1269,"finalMinuteHr":137.9,"rec":{"seconds":60,"pace":638,"hr":125}},{"seconds":360,"pace":285,"hr":134,"peak":140,"metres":1264,"finalMinuteHr":139.8,"rec":{"seconds":60,"pace":682,"hr":128}},{"seconds":360,"pace":284,"hr":135,"peak":142,"metres":1268,"finalMinuteHr":140.3,"rec":{"seconds":60,"pace":652,"hr":129}}],"pw":218.3},{"d":"2025-10-22","type":"Run","name":"Course facile","seconds":2696,"km":7.7,"hr":117,"rss":37.7,"pw":205},{"d":"2025-10-21","type":"Run","name":"Sub-T 10x3","seconds":3672,"km":11,"hr":130,"rss":72.1,"reps":[{"seconds":180,"pace":274,"hr":136,"peak":141,"metres":657,"finalMinuteHr":140.1,"rec":{"seconds":60,"pace":674,"hr":126}},{"seconds":180,"pace":274,"hr":131,"peak":141,"metres":657,"finalMinuteHr":140.1,"rec":{"seconds":60,"pace":741,"hr":129}},{"seconds":180,"pace":279,"hr":132,"peak":143,"metres":645,"finalMinuteHr":141.8,"rec":{"seconds":60,"pace":750,"hr":131}},{"seconds":180,"pace":272,"hr":133,"peak":146,"metres":661,"finalMinuteHr":143.4,"rec":{"seconds":60,"pace":732,"hr":133}},{"seconds":180,"pace":275,"hr":135,"peak":144,"metres":655,"finalMinuteHr":141.6,"rec":{"seconds":66,"pace":1082,"hr":129}},{"seconds":180,"pace":269,"hr":136,"peak":147,"metres":668,"finalMinuteHr":145.1,"rec":{"seconds":60,"pace":800,"hr":133}},{"seconds":180,"pace":269,"hr":139,"peak":149,"metres":670,"finalMinuteHr":144.8,"rec":{"seconds":62,"pace":805,"hr":132}},{"seconds":180,"pace":267,"hr":138,"peak":150,"metres":673,"finalMinuteHr":146.4,"rec":{"seconds":60,"pace":732,"hr":133}},{"seconds":180,"pace":267,"hr":139,"peak":152,"metres":674,"finalMinuteHr":146.7,"rec":{"seconds":63,"pace":829,"hr":132}},{"seconds":180,"pace":267,"hr":138,"peak":149,"metres":675,"finalMinuteHr":147.9,"rec":{"seconds":60,"pace":667,"hr":133}}],"pw":208.3},{"d":"2025-10-19","type":"Run","name":"E SL","seconds":4481,"km":13,"hr":124,"rss":61.6,"pw":205.5},{"d":"2025-10-18","type":"Run","name":"Sub-T: 3x10","seconds":3725,"km":11.6,"hr":127,"rss":67,"reps":[{"seconds":606,"pace":297,"hr":131,"peak":138,"metres":2042,"finalMinuteHr":136.6,"rec":{"seconds":63,"pace":523,"hr":126}},{"seconds":600,"pace":296,"hr":134,"peak":138,"metres":2029,"finalMinuteHr":135.4,"rec":{"seconds":87,"pace":1061,"hr":111}},{"seconds":600,"pace":291,"hr":132,"peak":138,"metres":2060,"finalMinuteHr":136.5,"rec":{"seconds":59,"pace":608,"hr":124}}],"pw":217.5},{"d":"2025-10-16","type":"Run","name":"5x6'","seconds":3602,"km":11.1,"hr":130,"rss":63.7,"reps":[{"seconds":360,"pace":282,"hr":130,"peak":138,"metres":1275,"finalMinuteHr":137,"rec":{"seconds":60,"pace":698,"hr":126}},{"seconds":360,"pace":282,"hr":135,"peak":141,"metres":1276,"finalMinuteHr":139.5,"rec":{"seconds":60,"pace":706,"hr":126}},{"seconds":360,"pace":280,"hr":136,"peak":142,"metres":1284,"finalMinuteHr":141.6,"rec":{"seconds":60,"pace":690,"hr":127}},{"seconds":360,"pace":279,"hr":136,"peak":142,"metres":1289,"finalMinuteHr":141,"rec":{"seconds":60,"pace":674,"hr":128}},{"seconds":360,"pace":277,"hr":137,"peak":143,"metres":1299,"finalMinuteHr":142.3,"rec":{"seconds":60,"pace":504,"hr":129}}],"pw":211.1},{"d":"2025-10-15","type":"Run","name":"E","seconds":2381,"km":6.7,"hr":118,"rss":28,"pw":194},{"d":"2025-10-14","type":"Run","name":"12x4'","seconds":3875,"km":11.8,"hr":129,"rss":68.3,"reps":[{"seconds":239,"pace":273,"hr":137,"peak":144,"metres":874,"finalMinuteHr":142.2,"rec":{"seconds":60,"pace":714,"hr":131}},{"seconds":240,"pace":272,"hr":136,"peak":145,"metres":881,"finalMinuteHr":143.9,"rec":{"seconds":69,"pace":920,"hr":130}},{"seconds":240,"pace":269,"hr":137,"peak":145,"metres":891,"finalMinuteHr":143.2,"rec":{"seconds":60,"pace":800,"hr":131}},{"seconds":240,"pace":268,"hr":137,"peak":146,"metres":896,"finalMinuteHr":145,"rec":{"seconds":60,"pace":811,"hr":131}},{"seconds":242,"pace":267,"hr":138,"peak":147,"metres":905,"finalMinuteHr":145.7,"rec":{"seconds":60,"pace":822,"hr":133}},{"seconds":241,"pace":267,"hr":139,"peak":147,"metres":901,"finalMinuteHr":145.5,"rec":{"seconds":60,"pace":469,"hr":135}}],"pw":207.2},{"d":"2025-10-12","type":"Run","name":"Day 7 - Longue","seconds":3083,"km":9.6,"hr":125,"rss":52,"pw":214.5},{"d":"2025-10-11","type":"Run","name":"Day 6 - Course aerobique facile / course de recuperation","seconds":1502,"km":4.4,"hr":120,"rss":21.7,"pw":204},{"d":"2025-10-11","type":"Run","name":"Day 5 - Course aerobique facile / course de recuperation","seconds":1503,"km":4.6,"hr":122,"rss":22.8,"pw":211.6},{"d":"2025-10-09","type":"Run","name":"Day 4 - Courte acceleration en cote ou sur terrain plat.","seconds":2270,"km":6.2,"hr":123,"rss":33.1,"pw":185.8},{"d":"2025-10-08","type":"Run","name":"Day 3 - Course aerobique facile / course de recuperation","seconds":1502,"km":4.4,"hr":120,"rss":21.8,"pw":203},{"d":"2025-10-07","type":"Run","name":"Day 2 - Course aerobique facile / course de recuperation","seconds":1576,"km":4.5,"hr":122,"rss":20.3,"pw":202.1},{"d":"2025-10-05","type":"Run","name":"Test de Critical Power A fond","seconds":3231,"km":11.2,"hr":140,"rss":81.1,"pw":237.3},{"d":"2025-10-04","type":"Run","name":"Course aerobique facile / course de recuperation","seconds":1368,"km":4.5,"hr":127,"rss":30.1,"pw":230.4},{"d":"2025-10-02","type":"Run","name":"Day 10 - Test","seconds":1718,"km":5,"hr":119,"rss":26.3,"pw":201.7},{"d":"2025-10-01","type":"Run","name":"Day 9 - Course aerobique facile / course de recuperation","seconds":906,"km":2.8,"hr":125,"rss":16.2,"pw":216.3},{"d":"2025-09-29","type":"Run","name":"Course aerobique facile / course de recuperation","seconds":1056,"km":3.3,"hr":126,"rss":19,"pw":214.5},{"d":"2025-09-28","type":"Run","name":"Course aerobique facile / course de recuperation","seconds":1802,"km":4.9,"hr":118,"rss":19.1,"pw":191.2},{"d":"2025-09-27","type":"Run","name":"Day 5 - Test","seconds":2395,"km":7.7,"hr":131,"rss":51.8,"pw":221.7},{"d":"2025-09-25","type":"Run","name":"Course aerobique facile / course de recuperation","seconds":928,"km":2.7,"hr":111,"rss":11.7,"pw":189.3},{"d":"2025-09-24","type":"Run","name":"Course aerobique facile / course de recuperation","seconds":900,"km":2.6,"hr":113,"rss":11.8,"pw":202.3},{"d":"2025-09-21","type":"Run","name":"Sortie longue & active","seconds":4505,"km":14.3,"hr":133,"rss":79,"pw":219.1},{"d":"2025-09-20","type":"Run","name":"Afternoon Run","seconds":133,"km":0.4,"hr":127,"rss":2.1,"pw":215.3},{"d":"2025-09-20","type":"Run","name":"Endurance Fondamentale + Lignes droites","seconds":2701,"km":8.2,"hr":125,"rss":79.6,"pw":209.2},{"d":"2025-09-19","type":"Run","name":"Afternoon Run","seconds":2868,"km":9.1,"hr":138,"rss":131.5,"pw":223.5},{"d":"2025-09-18","type":"Run","name":"Evening Run","seconds":2687,"km":8.4,"hr":131,"rss":95.5,"pw":226.5},{"d":"2025-09-14","type":"Run","name":"Afternoon Run","seconds":4180,"km":13.4,"hr":133,"rss":165,"pw":233.3},{"d":"2025-09-13","type":"Run","name":"Afternoon Run","seconds":2511,"km":8.2,"hr":135,"rss":115,"pw":235},{"d":"2025-09-12","type":"Run","name":"Afternoon Run","seconds":2691,"km":8.3,"hr":127,"rss":88.7,"pw":222.6},{"d":"2025-09-10","type":"Run","name":"Noon Run","seconds":3080,"km":10.2,"hr":138,"rss":145.7,"pw":236.6},{"d":"2025-09-07","type":"Run","name":"Morning Run","seconds":3889,"km":12.3,"hr":135,"rss":142.1,"pw":229.1},{"d":"2025-09-06","type":"Run","name":"Afternoon Run","seconds":1566,"km":4.4,"hr":120,"rss":40.1,"pw":203.7},{"d":"2025-08-31","type":"Run","name":"Morning Run","seconds":5982,"km":18.3,"hr":125,"rss":189.5,"pw":220.1},{"d":"2025-08-30","type":"Run","name":"Morning Run","seconds":4219,"km":14.5,"hr":137,"rss":213.4,"pw":248.9},{"d":"2025-08-28","type":"Run","name":"Evening Run","seconds":3034,"km":9.8,"hr":127,"rss":120.1,"pw":234.4},{"d":"2025-08-26","type":"Run","name":"Evening Run","seconds":3292,"km":10.3,"hr":134,"rss":129.4,"pw":225.7},{"d":"2025-08-24","type":"Run","name":"Morning Run","seconds":5391,"km":17.1,"hr":127,"rss":196.8,"pw":229.5},{"d":"2025-08-23","type":"Run","name":"Afternoon Run","seconds":2689,"km":8.7,"hr":129,"rss":109.8,"pw":234.7},{"d":"2025-08-22","type":"Run","name":"Evening Run","seconds":3347,"km":10.1,"hr":126,"rss":127.6,"pw":217.1},{"d":"2025-08-20","type":"Run","name":"Evening Run","seconds":2691,"km":8.5,"hr":125,"rss":102.6,"pw":231.5},{"d":"2025-08-17","type":"Run","name":"Morning Run","seconds":5088,"km":16.3,"hr":134,"rss":203.3,"pw":234},{"d":"2025-08-15","type":"Run","name":"Morning Run","seconds":4536,"km":14.8,"hr":133,"rss":201.9,"pw":233.8},{"d":"2025-08-14","type":"Run","name":"Morning Run","seconds":2691,"km":8.4,"hr":125,"rss":93.5,"pw":225.8},{"d":"2025-08-12","type":"Run","name":"Morning Run","seconds":3382,"km":10.6,"hr":135,"rss":146.8,"pw":223.6},{"d":"2025-08-10","type":"Run","name":"Afternoon Run","seconds":3581,"km":11.1,"hr":132,"rss":125.3,"pw":225.4},{"d":"2025-08-09","type":"Run","name":"Morning Run","seconds":1292,"km":4.4,"hr":142,"rss":65.1,"pw":246},{"d":"2025-08-07","type":"Run","name":"Morning Run","seconds":2692,"km":8.6,"hr":131,"rss":116.7,"pw":228.3},{"d":"2025-08-06","type":"Run","name":"Morning Run","seconds":2098,"km":6,"hr":121,"rss":55.2,"pw":209.1},{"d":"2025-08-03","type":"Run","name":"Afternoon Run","seconds":5390,"km":16.9,"hr":133,"rss":187.8,"pw":226.6},{"d":"2025-08-02","type":"Run","name":"Afternoon Run","seconds":3835,"km":12.7,"hr":132,"rss":170.4,"pw":238.7},{"d":"2025-07-31","type":"Run","name":"Afternoon Run","seconds":2691,"km":8.9,"hr":135,"rss":117,"pw":240.3},{"d":"2025-07-30","type":"Run","name":"Morning Run","seconds":3591,"km":11.3,"hr":133,"rss":157.6,"pw":227.8},{"d":"2025-07-27","type":"Run","name":"Afternoon Run","seconds":5087,"km":15.8,"hr":131,"rss":175.7,"pw":225.3},{"d":"2025-07-25","type":"Run","name":"Morning Run","seconds":2705,"km":8,"hr":125,"rss":107.7,"pw":225.3},{"d":"2025-07-24","type":"Run","name":"Morning Run","seconds":3244,"km":10,"hr":132,"rss":147.3,"pw":226.1},{"d":"2025-07-22","type":"Run","name":"Morning Run","seconds":2670,"km":8,"hr":127,"rss":113,"pw":228},{"d":"2025-07-20","type":"Run","name":"Afternoon Run","seconds":3894,"km":11.7,"hr":128,"rss":164.4,"pw":222.9},{"d":"2025-07-18","type":"Run","name":"Afternoon Run","seconds":2679,"km":8.2,"hr":126,"rss":88.4,"pw":219.9},{"d":"2025-07-18","type":"Run","name":"Morning Run","seconds":3164,"km":10.3,"hr":130,"rss":131,"pw":233.2},{"d":"2025-07-16","type":"Run","name":"Morning Run","seconds":3287,"km":10.6,"hr":133,"rss":141,"pw":231.1},{"d":"2025-07-13","type":"Run","name":"Afternoon Run","seconds":3585,"km":11.2,"hr":135,"rss":127.1,"pw":226.5},{"d":"2025-07-12","type":"Run","name":"Morning Run","seconds":2387,"km":7.4,"hr":126,"rss":89,"pw":226.9},{"d":"2025-07-11","type":"Run","name":"Morning Run","seconds":2610,"km":8.1,"hr":125,"rss":97.3,"pw":224.2},{"d":"2025-07-10","type":"Run","name":"Morning Run","seconds":1795,"km":5.9,"hr":128,"rss":76.9,"pw":239.3},{"d":"2025-07-06","type":"Run","name":"Afternoon Run","seconds":5073,"km":15.5,"hr":133,"rss":168.6,"pw":222.6},{"d":"2025-07-05","type":"Run","name":"Evening Run","seconds":2678,"km":7.7,"hr":126,"rss":69.8,"pw":205.6},{"d":"2025-07-05","type":"Run","name":"Morning Run","seconds":3596,"km":11.4,"hr":136,"rss":154.2,"pw":226.2},{"d":"2025-07-02","type":"Run","name":"Morning Run","seconds":3394,"km":10.8,"hr":132,"rss":131.5,"pw":225.9},{"d":"2025-06-29","type":"Run","name":"Morning Run","seconds":4737,"km":15.2,"hr":137,"rss":179.5,"pw":226.8},{"d":"2025-06-28","type":"Run","name":"Evening Run","seconds":2705,"km":8.3,"hr":137,"rss":101.8,"pw":221.8},{"d":"2025-06-27","type":"Run","name":"Morning Run","seconds":2990,"km":9.2,"hr":131,"rss":114.5,"pw":222.5},{"d":"2025-06-24","type":"Run","name":"Evening Run","seconds":2735,"km":7.9,"hr":127,"rss":75.2,"pw":210.1},{"d":"2025-06-21","type":"Run","name":"Afternoon Run","seconds":2476,"km":7.5,"hr":134,"rss":80.1,"pw":218.7},{"d":"2025-06-21","type":"Run","name":"Morning Run","seconds":3320,"km":10.4,"hr":134,"rss":140.2,"pw":224.5},{"d":"2025-06-20","type":"Run","name":"Morning Run","seconds":3056,"km":10.1,"hr":137,"rss":138.8,"pw":237.2},{"d":"2025-06-15","type":"Run","name":"Afternoon Run","seconds":3367,"km":10.6,"hr":135,"rss":127.2,"pw":232.1},{"d":"2025-06-14","type":"Run","name":"Evening Run","seconds":2747,"km":8.5,"hr":135,"rss":99.3,"pw":223.2},{"d":"2025-06-13","type":"Run","name":"Morning Run","seconds":2490,"km":7.8,"hr":133,"rss":92.7,"pw":225.2},{"d":"2025-06-11","type":"Run","name":"Morning Run","seconds":2095,"km":6.5,"hr":129,"rss":74.9,"pw":227.7},{"d":"2025-06-07","type":"Run","name":"Evening Run","seconds":3896,"km":12.5,"hr":142,"rss":171.7,"pw":231.8},{"d":"2025-06-05","type":"Run","name":"Morning Run","seconds":2689,"km":8.4,"hr":134,"rss":98.2,"pw":228.3},{"d":"2025-06-04","type":"Run","name":"Morning Run","seconds":1822,"km":5.6,"hr":131,"rss":63.1,"pw":224.4},{"d":"2025-06-03","type":"Run","name":"Noon Run","seconds":3268,"km":9.5,"hr":140,"rss":119.6,"pw":209.5},{"d":"2025-05-27","type":"Run","name":"Morning Run","seconds":2695,"km":7.9,"hr":129,"rss":78.6,"pw":213.4},{"d":"2025-05-25","type":"Run","name":"Morning Run","seconds":4501,"km":12.8,"hr":121,"rss":121,"pw":209},{"d":"2025-05-24","type":"Run","name":"Evening Run","seconds":3880,"km":12.4,"hr":139,"rss":168.1,"pw":231.2},{"d":"2025-05-23","type":"Run","name":"Afternoon Run","seconds":3264,"km":10.1,"hr":131,"rss":117.2,"pw":228},{"d":"2025-05-20","type":"Run","name":"Evening Run","seconds":2718,"km":8.3,"hr":135,"rss":112.2,"pw":222.2},{"d":"2025-05-18","type":"Run","name":"Afternoon Run","seconds":3287,"km":9.3,"hr":126,"rss":84,"pw":206.2},{"d":"2025-05-17","type":"Run","name":"Afternoon Run","seconds":2511,"km":7.9,"hr":134,"rss":94.5,"pw":228.1},{"d":"2025-05-16","type":"Run","name":"Morning Run","seconds":2955,"km":9.1,"hr":132,"rss":114.3,"pw":224.4},{"d":"2025-05-14","type":"Run","name":"Morning Run","seconds":1882,"km":5.8,"hr":127,"rss":64.8,"pw":225.5},{"d":"2025-05-11","type":"Run","name":"Morning Run","seconds":4789,"km":14.4,"hr":127,"rss":151.4,"pw":220.1},{"d":"2025-05-10","type":"Run","name":"Afternoon Run","seconds":3098,"km":8.3,"hr":132,"rss":104.7,"pw":192.7},{"d":"2025-05-08","type":"Run","name":"Morning Run","seconds":4972,"km":15.1,"hr":132,"rss":169.6,"pw":222.7},{"d":"2025-05-06","type":"Run","name":"Evening Run","seconds":3807,"km":12.2,"hr":134,"rss":160.4,"pw":232.1}];// regle tapis : aller-retour salle ajoute en endurance fondamentale
+for(const a of DATA)if(a.tm){a.km+=1.6;a.seconds+=600;a.rss=(a.rss||0)+5}
+// ---------- utilitaires ----------
+const el=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const add=(s,k)=>new Date(Date.parse(s+'T00:00:00Z')+k*86400000).toISOString().slice(0,10);
+const monthStart=s=>s.slice(0,7)+'-01';
+const addMonth=(s,k)=>{const [y,m]=s.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+k,1));return d.toISOString().slice(0,10)};
+const yearStart=s=>s.slice(0,4)+'-01-01';
+let viewMode='week';try{viewMode=localStorage.getItem('tl-vm')||'week'}catch{}
+let anchor=null;
+const periodOf=()=>{
+ const L=DATA.length?DATA[0].d:'2026-12-28';
+ if(viewMode==='week')return{from:el('week').value||weeks.at(-1),to:'',label:''};
+ if(viewMode==='month'){const m=anchor||monthStart(L);return{from:m,to:add(addMonth(m,1),-1),label:'Mois de '+m.slice(5,7)+'/'+m.slice(2,4)}}
+ const y=anchor||yearStart(L);return{from:y,to:y.slice(0,4)+'-12-31',label:'Année '+y.slice(0,4)};
+};
+const monday=s=>add(s,-(new Date(s+'T00:00:00Z').getUTCDay()+6)%7);
+const date=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(2,4);
+const sum=(list,fn)=>list.reduce((n,a)=>n+fn(a),0);
+try{el('units').value=localStorage.getItem('tl-units')==='Imperial'?'Imperial':'Metric'}catch{}
+try{el('mode').value=localStorage.getItem('tl-mode')==='Speed'?'Speed':'Pace'}catch{}
+const imp=()=>el('units').value==='Imperial';
+const speedMode=()=>el('mode')&&el('mode').value==='Speed';
+const clock=n=>Math.floor(Math.round(n)/60)+':'+String(Math.round(n)%60).padStart(2,'0');
+const pace=n=>{const v=n*(imp()?1.609344:1);return speedMode()?(3600/v).toFixed(2)+(imp()?' mph':' km/h'):clock(v)+(imp()?'/mi':'/km')};
+const dist=n=>(n/(imp()?1.609344:1)).toFixed(2)+(imp()?' mi':' km');
+const hr=n=>n>0?Math.round(n)+' bpm':'—';
+const isLongRun=a=>a.type==='Run'&&/^(sl|sortie longue|long\s*run)$/i.test(a.name.trim());
+const isEasyRun=a=>a.type==='Run'&&!isLongRun(a)&&!a.reps?.length&&/facile|easy|recovery|jog|e \d+|^e$/i.test(a.name);
+const isInterval=a=>a.type==='Run'&&(/seuil|sub-?t|interval|eim|\d+x\d+|\d+ ?× ?\d+|x400|x1000|x200|strides/i.test(a.name)||a.reps?.length>0);
+const isResult=a=>a.type==='Run'&&/parkrun|race|5k|10k|marathon|semi/i.test(a.name);
+// ---------- charge (CTL/ATL/TSB) calculee depuis le RSS ----------
+function dailyLoad(){
+ const byDay=new Map();
+ for(const a of DATA) if(a.rss>0) byDay.set(a.d,(byDay.get(a.d)||0)+a.rss);
+ if(!byDay.size)return[];
+ const days=[...byDay.keys()].sort();
+ const start=add(days[0],-41), end=days.at(-1);
+ const out=[];let ctl=0,atl=0,k42=2/(42+1),k7=2/(7+1);
+ for(let d=start;d<=end;d=add(d,1)){
+  const rss=byDay.get(d)||0;
+  ctl=ctl*(1-k42)+rss*k42;atl=atl*(1-k7)+rss*k7;
+  out.push({d,rss,ctl,atl,tsb:ctl-atl});
+ }
+ return out;
+}
+const LOAD=dailyLoad();
+const weeks=[...new Set(DATA.map(a=>monday(a.d)).concat(LOAD.length?[monday(LOAD.at(-1).d)]:[]))].sort();
+const latest=DATA.map(a=>a.d).sort().at(-1);
+let trendZoom=null;
+function buildTrend(box,W,H,withZoom){
+ let view=LOAD,off=0;
+ if(withZoom&&trendZoom!=null){const half=45;off=Math.max(0,trendZoom-half);view=LOAD.slice(off,Math.min(LOAD.length,trendZoom+half+1));}
+ const P=36,n=view.length;
+ const vals=view.flatMap(l=>[l.ctl,l.atl,l.tsb,0]);
+ const lo=Math.min(...vals),hi=Math.max(...vals);
+ const x=i=>P+(n>1?i/(n-1):0)*(W-2*P);
+ const y=v=>H-P-(v-lo)/((hi-lo)||1)*(H-2*P);
+ const line=k=>view.map((l,i)=>x(i).toFixed(1)+','+y(l[k]).toFixed(1)).join(' ');
+ const ticks=[];for(let i=0;i<n;i+=7)ticks.push('<text x="'+x(i).toFixed(1)+'" y="'+(H-P+16)+'" text-anchor="middle" font-size="10" fill="#506656">'+date(view[i].d)+'</text>');
+ box.innerHTML=(withZoom&&trendZoom!=null?'<div style="text-align:right;margin:0 0 4px"><button id="trendout" style="font-size:12px">Sortir du zoom</button></div>':'')+
+ '<div style="position:relative"><svg id="trendsvg" viewBox="0 0 '+W+' '+H+'" role="img" style="width:100%;height:auto;display:block;cursor:'+(withZoom?'crosshair':'zoom-in')+'">'+
+  '<line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="4 3"/>'+
+  '<rect x="'+P+'" y="'+y(5)+'" width="'+(W-2*P)+'" height="'+Math.max(0,y(-5)-y(5))+'" fill="#a0b8a8" opacity="0.15"><title>Zone de forme optimale (TSB entre -5 et +5 avant une course)</title></rect>'+
+  '<polyline points="'+line('ctl')+'" fill="none" stroke="#3f7d4e" stroke-width="2"/>'+
+  '<polyline points="'+line('atl')+'" fill="none" stroke="#c2703d" stroke-width="2"/>'+
+  '<polyline points="'+line('tsb')+'" fill="none" stroke="#4a6fa5" stroke-width="2"/>'+
+  ticks.join('')+
+  '<line id="tgx" x1="0" y1="'+(H-P)+'" x2="0" y2="'+P+'" stroke="#20352a" stroke-opacity="0.35" visibility="hidden"/>'+
+  '<circle id="tgc" r="3.5" fill="#3f7d4e" visibility="hidden"/>'+
+  '<circle id="tga" r="3.5" fill="#c2703d" visibility="hidden"/>'+
+  '<circle id="tgt" r="3.5" fill="#4a6fa5" visibility="hidden"/>'+
+  '<text x="'+(W-P)+'" y="16" text-anchor="end" font-size="11"><tspan fill="#3f7d4e">CTL forme</tspan> · <tspan fill="#c2703d">ATL fatigue</tspan> · <tspan fill="#4a6fa5">TSB</tspan></text>'+
+  '<rect id="tgov" x="'+P+'" y="0" width="'+(W-2*P)+'" height="'+H+'" fill="transparent"/>'+
+  '</svg><div id="tgtip" style="position:absolute;display:none;background:#fff;border:1px solid #d5dbd0;border-radius:6px;padding:5px 8px;font-size:12px;pointer-events:none;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)"></div></div>';
+ const svg=box.querySelector('#trendsvg'),tip=box.querySelector('#tgtip'),gx=box.querySelector('#tgx'),gc=box.querySelector('#tgc');
+ const pos=e=>{const r=svg.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width*W;return Math.max(0,Math.min(n-1,Math.round((fx-P)/((W-2*P)/(n>1?n-1:1)))))};
+ svg.addEventListener('mousemove',e=>{
+  const i=pos(e);const l=view[i];
+  gx.setAttribute('x1',x(i));gx.setAttribute('x2',x(i));gx.setAttribute('visibility','visible');
+  gc.setAttribute('cx',x(i));gc.setAttribute('cy',y(l.ctl));gc.setAttribute('visibility','visible');
+  const ga=box.querySelector('#tga'),gt=box.querySelector('#tgt');
+  ga.setAttribute('cx',x(i));ga.setAttribute('cy',y(l.atl));ga.setAttribute('visibility','visible');
+  gt.setAttribute('cx',x(i));gt.setAttribute('cy',y(l.tsb));gt.setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+date(l.d)+'</b><br><span style="color:#3f7d4e">CTL '+l.ctl.toFixed(1)+'</span> · <span style="color:#c2703d">ATL '+l.atl.toFixed(1)+'</span> · <span style="color:#4a6fa5">TSB '+(l.tsb>0?'+':'')+l.tsb.toFixed(1)+'</span>';
+  tip.style.display='block';
+  const r=svg.getBoundingClientRect();
+  const px=x(i)/W*r.width,py=y(l.ctl)/H*r.height;
+  tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,px-tip.offsetWidth/2))+'px';
+  tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px';
+ });
+ svg.addEventListener('click',e=>{if(withZoom){trendZoom=off+pos(e);buildTrend(box,W,H,true)}else{trendZoom=null;openTrendModal()}});
+ svg.addEventListener('mouseleave',()=>{tip.style.display='none';for(const c of [gx,gc,ga,gt])c.setAttribute('visibility','hidden')});
+ const tout=box.querySelector('#trendout');if(tout)tout.onclick=()=>{trendZoom=null;buildTrend(box,W,H,true)};
+}
+function openTrendModal(){
+ let m=el('trendmodal');
+ if(!m){
+  m=document.createElement('div');m.id='trendmodal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(20,32,26,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50';
+  m.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px 20px;max-width:1240px;width:100%;max-height:92vh;overflow:auto;position:relative"><div style="text-align:right"><button id="trendclose" style="font-size:14px">× Fermer</button></div><div id="trendbig"></div><small>Un clic sur la courbe zoome sur 90 jours autour de la date cliquée · « Sortir du zoom » revient à tout l\'historique</small></div>';
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  document.body.appendChild(m);
+  el('trendclose').onclick=()=>m.remove();
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const mm=el('trendmodal');if(mm)mm.remove()}});
+ }
+ buildTrend(el('trendbig'),1200,520,true);
+}
+function renderTrend(){
+ const elx=el('trend');if(!elx||!LOAD.length)return;
+ buildTrend(elx,760,230,false);
+}
+// ---------- filtres ----------
+const repSpec=a=>{const n=a.name;if(/sub-?t|^st\b/i.test(n))return'Sub-T';if(/seuil/i.test(n))return'Seuil';const m=n.match(/(\d+)\s*[x×]\s*(\d+)/i);if(!m)return null;const d=+m[2];if(d>=2000)return'2000 m';if(d>=1000)return'1000 m';if(d>=400)return'400 m';if(d>=200)return'200 m';return'Seuil'};
+const filters={
+ 'Toute la période':(a)=>true,
+ 'Faciles':isEasyRun,
+ '200 m':a=>isInterval(a)&&repSpec(a)==='200 m',
+ '400 m':a=>isInterval(a)&&repSpec(a)==='400 m',
+ '1000 m':a=>isInterval(a)&&repSpec(a)==='1000 m',
+ 'Seuil':a=>isInterval(a)&&repSpec(a)==='Seuil',
+ 'Sub-T':a=>isInterval(a)&&repSpec(a)==='Sub-T',
+ 'Fractionnés (tous)':isInterval,
+ 'Longues':isLongRun,
+ 'Courses':isResult,
+ 'Renfort muscu':a=>a.type==='Strength',
+ 'Cross-training':a=>!['Run','Strength'].includes(a.type)
+};
+const names=Object.keys(filters);
+let filter=0;
+// ---------- rendu ----------
+const weekRuns=w=>DATA.filter(a=>a.type==='Run'&&monday(a.d)===w);
+const rangeRuns=(f,t)=>DATA.filter(a=>a.type==='Run'&&a.d>=f&&a.d<=t);
+const zonesBar=(f,t)=>{
+ const list=rangeRuns(f,t);
+ const repS=sum(list,a=>a.reps?sum(a.reps,r=>r.seconds):0);
+ const easyS=sum(list.filter(isEasyRun),a=>a.seconds);
+ const otherS=Math.max(0,sum(list,a=>a.seconds)-repS-easyS);
+ const tot=repS+easyS+otherS||1;
+ const seg=(v,c,l)=>'<i style="width:'+(v/tot*100)+'%;background:'+c+'" title="'+l+' : '+Math.round(v/60)+' min ('+Math.round(v/tot*100)+'%)"></i>';
+ return '<div class="zones"><small>Répartition du temps : endurance '+Math.round(easyS/tot*100)+'% · fractionnés '+Math.round(repS/tot*100)+'% · autre '+Math.round(otherS/tot*100)+'%</small><span class="zbar">'+seg(easyS,'#7a985d','Endurance')+seg(repS,'#244d32','Fractionnés')+seg(otherS,'#c8d2ba','Autre (échauffement, récup.)')+'</span></div>';
+};
+function totalsRange(f,t){
+ const list=rangeRuns(f,t);
+ return [sum(list,a=>a.km),sum(list,a=>a.seconds)/60,
+   sum(list,a=>a.reps?sum(a.reps,r=>r.seconds):0)/60,
+   sum(list,a=>a.rss||0),
+   sum(list,a=>a.reps?sum(a.reps,r=>r.metres||0):0)/1000];
+}
+const movingTime=m=>{m=Math.round(m);return Math.floor(m/60)+' h '+(m%60)+' min'};
+const repMean=a=>a.reps?.length?sum(a.reps,r=>r.seconds)/sum(a.reps,r=>r.metres>0?r.metres/1000:r.seconds/r.pace):0;
+const workRepHR=a=>a.reps?.length?hr(Math.round(sum(a.reps,r=>r.hr*r.seconds)/sum(a.reps,r=>r.seconds))):'—';
+const HRM=174;
+const WEIGHT=65;
+// ---------- cibles EIM depuis le seuil 4:37/km ----------
+// ---------- referentiel : historique des performances de reference ----------
+// Ajouter ici chaque course de reference (la derniere ligne pilote toutes les allures EIM)
+const RACES=[
+ {d:'2026-03-29',name:'10km courir pour la vie',km:10,time:2717},
+];
+const REF=(()=>{try{const k=localStorage.getItem('tl-ref');if(k){const a=DATA.find(x=>x.type==='Run'&&x.d+'|'+x.name===k);if(a){let okm=0;try{okm=parseFloat(localStorage.getItem('tl-refkm'))||0}catch{};return{d:a.d,name:a.name,km:okm>0?okm:Math.max(1,(a.km-(a.tm?1.6:0))),time:a.seconds,marked:true}}}}catch{}return RACES.at(-1)})();
+const isRef=a=>REF.marked&&REF.d===a.d&&REF.name===a.name;
+const SEUIL=Math.round(REF.time/REF.km);
+const TARGETS={'200 m':SEUIL-22,'400 m':SEUIL,'1000 m':SEUIL+9,'2000 m':SEUIL+23,'Seuil':SEUIL,'Sub-T':SEUIL+15};
+
+// ---------- chaussures (mise a jour par la tache quotidienne) ----------
+const SHOES=[
+ {name:'Brooks',km:245.6,n:31,first:'2026-11-17',last:'2026-12-28',ret:false},
+ {name:'Adidas',km:243,n:27,first:'2026-09-01',last:'2026-12-03',ret:false},
+ {name:'KD900',km:2793.9,n:296,first:'2025-09-28',last:'2026-11-09',ret:true},
+ {name:'Escalante Rouge',km:773.7,n:79,first:'2025-05-06',last:'2025-09-27',ret:true},
+];
+const ef=a=>(a.pw&&a.hr>0)?a.pw/a.hr:null;
+const EIM_STD={'200 m':15,'400 m':10,'1000 m':6,'2000 m':4};
+let CBMODE=false;try{CBMODE=localStorage.getItem('tl-cb')==='1'}catch{}
+const feelAll=()=>{try{return JSON.parse(localStorage.getItem('tl-feel')||'{}')}catch{return{}}};
+const feelGet=k=>feelAll()[k]||0;
+// ---------- predictions de course stryd (mises a jour par la tache quotidienne) ----------
+const PRED=[
+ {km:5,t:'26:49',sec:1609,pw:219},
+ {km:10,t:'56:24',sec:3384,pw:209},
+ {km:21.1,t:'2:06:47',sec:7607,pw:197},
+];
+const PRED_CP=212;
+// ---------- critical power stryd (mise a jour par la tache quotidienne) ----------
+const CP=[
+ {d:'2024-05-30',cp:221.7},
+ {d:'2024-06-01',cp:235.1},
+ {d:'2024-06-07',cp:245.5},
+ {d:'2024-07-05',cp:269.1},
+ {d:'2024-07-10',cp:260.9},
+ {d:'2024-07-14',cp:267.9},
+ {d:'2024-08-25',cp:280},
+ {d:'2024-10-18',cp:279.5},
+ {d:'2024-10-19',cp:279},
+ {d:'2024-10-20',cp:278.6},
+ {d:'2024-10-23',cp:277.2},
+ {d:'2024-10-23',cp:277.6},
+ {d:'2024-10-24',cp:276.7},
+ {d:'2024-10-26',cp:276.2},
+ {d:'2024-10-27',cp:275.8},
+ {d:'2024-10-28',cp:275.3},
+ {d:'2024-10-29',cp:274.4},
+ {d:'2024-10-29',cp:274.9},
+ {d:'2024-10-31',cp:273.9},
+ {d:'2024-11-01',cp:273.4},
+ {d:'2024-11-02',cp:273},
+ {d:'2024-11-03',cp:272.5},
+ {d:'2024-11-04',cp:272.1},
+ {d:'2024-11-05',cp:271.6},
+ {d:'2024-11-06',cp:271.1},
+ {d:'2024-11-07',cp:270.6},
+ {d:'2024-11-08',cp:270.2},
+ {d:'2024-11-09',cp:269.7},
+ {d:'2024-11-11',cp:268.3},
+ {d:'2024-11-13',cp:267.8},
+ {d:'2024-11-14',cp:267.4},
+ {d:'2024-11-15',cp:266.4},
+ {d:'2024-11-17',cp:266},
+ {d:'2024-11-18',cp:265.5},
+ {d:'2024-11-19',cp:269.7},
+ {d:'2024-11-19',cp:265.1},
+ {d:'2024-11-21',cp:268.7},
+ {d:'2024-11-21',cp:269.2},
+ {d:'2024-11-23',cp:243.2},
+ {d:'2024-11-24',cp:242.3},
+ {d:'2024-11-24',cp:242.8},
+ {d:'2024-11-25',cp:245.5},
+ {d:'2024-11-25',cp:246},
+ {d:'2024-11-26',cp:245.1},
+ {d:'2024-11-27',cp:243.2},
+ {d:'2024-11-27',cp:243.7},
+ {d:'2024-11-29',cp:242.4},
+ {d:'2024-11-29',cp:242.8},
+ {d:'2024-12-01',cp:241.9},
+ {d:'2024-12-02',cp:241.5},
+ {d:'2024-12-03',cp:241.1},
+ {d:'2024-12-04',cp:223.2},
+ {d:'2024-12-04',cp:223.6},
+ {d:'2024-12-04',cp:240.6},
+ {d:'2024-12-07',cp:218.5},
+ {d:'2024-12-07',cp:218.9},
+ {d:'2024-12-07',cp:222.4},
+ {d:'2025-09-21',cp:258.9},
+ {d:'2025-10-24',cp:279},
+ {d:'2025-10-30',cp:279},
+ {d:'2025-10-30',cp:258.9},
+ {d:'2025-12-11',cp:241.9},
+ {d:'2025-12-13',cp:240.3},
+ {d:'2025-12-14',cp:242.6},
+ {d:'2026-02-08',cp:242.2},
+ {d:'2026-02-10',cp:241},
+ {d:'2026-02-11',cp:240.6},
+ {d:'2026-02-14',cp:239.4},
+ {d:'2026-02-15',cp:239},
+ {d:'2026-02-17',cp:238.2},
+ {d:'2026-02-18',cp:237.8},
+ {d:'2026-02-20',cp:249},
+ {d:'2026-02-20',cp:248.9},
+ {d:'2026-02-20',cp:249},
+ {d:'2026-02-20',cp:248.9},
+ {d:'2026-02-20',cp:248.5},
+ {d:'2026-02-20',cp:248.5},
+ {d:'2026-02-20',cp:248.5},
+ {d:'2026-02-20',cp:237},
+ {d:'2026-03-01',cp:297},
+ {d:'2026-11-07',cp:223.9},
+ {d:'2026-11-11',cp:229.7},
+ {d:'2026-11-12',cp:259.4},
+ {d:'2026-11-12',cp:229.8},
+ {d:'2026-11-12',cp:259.4},
+ {d:'2026-11-13',cp:229.8},
+ {d:'2026-11-18',cp:238.5},
+ {d:'2026-11-18',cp:238.5},
+ {d:'2026-11-18',cp:236.9},
+ {d:'2026-11-18',cp:235.3},
+ {d:'2026-11-18',cp:234.9},
+ {d:'2026-11-18',cp:234.1},
+ {d:'2026-11-18',cp:232.9},
+ {d:'2026-11-18',cp:231.3},
+ {d:'2026-11-18',cp:231.3},
+ {d:'2026-11-18',cp:230.9},
+ {d:'2026-11-18',cp:230.5},
+ {d:'2026-11-20',cp:234.9},
+ {d:'2026-11-25',cp:234.5},
+ {d:'2026-11-26',cp:234.1},
+ {d:'2026-11-27',cp:233.7},
+ {d:'2026-11-29',cp:234},
+ {d:'2026-12-03',cp:212.5},
+ {d:'2026-12-22',cp:212.3},
+];
+
+const targetOf=a=>{const s=repSpec(a);return s?TARGETS[s]:null};
+const paceCls=(p,t)=>t==null?'':(p<t-3?'tg-fast':p>t+12?'tg-slow':'tg-ok');
+const slope=vals=>{const n=vals.length;if(n<3)return null;let s1=0,s2=0;const m=(n-1)/2;for(let i=0;i<n;i++){s1+=(i-m)*vals[i];s2+=(i-m)*(i-m)}return s1/s2};
+const fmtS=v=>(v>0?'+':'')+v.toFixed(1);
+const dHr=a=>{const v=a.reps.filter(r=>r.rec&&r.rec.hr>0&&(r.peak||r.hr)>0).map(r=>(r.peak||r.hr)-r.rec.hr);return v.length?sum(v,x=>x)/v.length:null};
+const rtRatio=a=>{const w=sum(a.reps,r=>r.seconds),r=sum(a.reps,x=>x.rec?x.rec.seconds:0);return r>0?w/r:null};
+const sessionMetrics=a=>{
+ if(!a.reps||a.reps.length<2)return '';
+ const dh=dHr(a),rt=rtRatio(a),sl=slope(a.reps.map(r=>r.pace)),sh=slope(a.reps.map(r=>r.hr>0?r.hr:0));
+ const bits=[];
+ if(dh!=null)bits.push('ΔFC pic→fin récup. '+dh.toFixed(0)+' bpm');
+ if(rt)bits.push('travail/récup. '+rt.toFixed(1));
+ if(sl!=null)bits.push('dérive allure '+fmtS(sl)+' s/km/rep');
+ if(sh>0.5)bits.push('dérive FC '+fmtS(sh)+' bpm/rep');
+ return bits.length?'<p><small>'+bits.join(' · ')+'</small></p>':'';
+};
+const avgRss=()=>sum(DATA,a=>a.rss||0)/(DATA.length||1);
+let repSort={};
+let vLastKey='',vLimit=60;
+function repTable(a){
+ if(!a.reps?.length)return '';
+ const tgt=targetOf(a);
+ const vals=a.reps.map(r=>r.finalMinuteHr||0);
+ const show=vals.some(v=>v>0);
+ const all=show&&vals.every(v=>v>0);
+ const pct=n=>Math.round(n/HRM*100)+'% HRM';
+ const pulse=n=>n>0?Math.round(n)+'<small>'+pct(n)+'</small>':'—';
+ const rec=a.reps.some(r=>r.rec);
+ const st=repSort[a.d]||null;
+ const th=(k,l)=>'<th data-sort="'+a.d+'|'+k+'" style="cursor:pointer" title="Trier">'+l+((st&&st.k===k)?(st.asc?' ▲':' ▼'):' <small style="font-size:.7em;color:#7d8f80">⇅</small>')+'</th>';
+ let rows0=a.reps.map((r,i)=>Object.assign({},r,{idx:i+1}));
+ if(st){const key=r=>st.k==='dist'?(r.metres||0):st.k==='pace'?r.pace:st.k==='dur'?r.seconds:st.k==='hr'?r.hr:st.k==='fmh'?(r.finalMinuteHr||0):st.k==='peak'?r.peak:(r.rec?(st.k==='recp'?r.rec.pace:r.rec.seconds):-1);rows0.sort((x,y)=>st.asc?key(x)-key(y):key(y)-key(x))}
+ const rows=rows0.map(r=>'<tr><td>'+r.idx+'</td><td>'+Math.round(r.metres||0)+' m</td><td class="'+paceCls(r.pace,tgt)+'"><b>'+pace(r.pace)+'</b></td><td>'+clock(r.seconds)+'</td><td>'+pulse(r.hr)+'</td>'+(show?'<td><b>'+pulse(r.finalMinuteHr||0)+'</b></td>':'')+'<td>'+pulse(r.peak)+'</td>'+(rec?'<td>'+(r.rec?pace(r.rec.pace)+' <small>'+clock(r.rec.seconds)+'</small>':'—')+'</td>':'')+'</tr>').join('');
+ const head='<tr><th>Rep</th>'+th('dist','Dist.')+th('pace','Allure')+th('dur','Durée')+th('hr','FC moy.')+(show?th('fmh','60 dern. s'):'')+th('peak','FC pic')+(rec?th('recp','Récup.'):'')+'</tr>';
+ return (tgt?'<p class="finish">Cible '+esc(repSpec(a))+' : <b>'+clock(tgt)+'/km</b> · <span class="tg-ok">vert</span> dans la cible · <span class="tg-fast">orange trop rapide</span> · <span class="tg-slow">bleu trop lent (toléré EIM)</span>'+((tgt&&EIM_STD[repSpec(a)])?' · '+a.reps.length+'/'+EIM_STD[repSpec(a)]+' reps (standard EIM)':'')+'</p>':'')+
+ (all?'<p class="finish">FC des 60 dernières secondes · <b>'+Math.round(sum(vals,v=>v)/vals.length)+' bpm ('+pct(sum(vals,v=>v)/vals.length)+')</b> en moyenne sur toutes les reps</p>':'')+
+ '<table class="reptable">'+head+rows+'</table>';
+}
+function strengthDetails(a){
+ if(!a.exercises)return '';
+ const rows=a.exercises.map(e=>'<tr><th scope="row">'+esc(e.name)+'</th><td>'+e.sets.map(s=>(s.kg?s.kg+' kg × ':'')+s.reps+' reps'+(s.type==='warmup'?' (échauff.)':'')).join('<br>')+'</td></tr>').join('');
+ return '<table><tr><th>Exercice</th><th>Séries</th></tr>'+rows+'</table>';
+}
+function card(a){
+ const running=a.type==='Run';
+ const p=a.pace||(a.km&&a.seconds?a.seconds/a.km:0);
+ const mean=running&&a.reps?.length?repMean(a):0;
+ let body='';
+ if(running){
+  body='<p>'+dist(a.km)+' · '+clock(a.seconds)+' moving · '+pace(p)+' global</p>'+
+       '<p>FC moyenne '+hr(a.hr)+' · RSS '+(a.rss??'—')+((a.rss&&avgRss())?' ('+(a.rss/avgRss()).toFixed(1)+'\u00d7 moy.)':'')+(a.pw?' · P '+Math.round(a.pw)+' W ('+(a.pw/WEIGHT).toFixed(1)+' W/kg)':'')+((ef(a)?' · EF '+ef(a).toFixed(2)+' W/bpm':''))+'</p>'+
+       (mean?'<p><b>Work reps · '+pace(mean)+'</b> · FC moyenne reps '+workRepHR(a)+'</p>':'')+
+       sessionMetrics(a)+
+       sizBar(a)+
+       repTable(a)+
+       rpeSel(a)+'<div style="margin:6px 0"><button data-copy="'+a.d+'|'+esc(a.name)+'" style="font-size:12px">Copier la fiche</button> <button data-races="'+a.d+'|'+esc(a.name)+'" style="font-size:12px" title="Copier la ligne à coller dans le bloc RACES (valeurs brutes, sans correctif tapis)">⇩ Ligne RACES</button>'+(!a.tm?' <button data-ref="'+a.d+'|'+esc(a.name)+'" style="font-size:12px" title="Caler toutes les allures EIM sur cette séance">'+(isRef(a)?'★ Référence (retirer)':'Marquer référence')+'</button>':'')+'</div>';
+ }else{
+  body=strengthDetails(a)||'<p>'+Math.round(a.seconds/60)+' min</p>';
+ }
+ return '<details class="item" id="'+a.d+'"><summary><span><small>'+date(a.d)+'</small><b>'+esc(a.name)+'</b>'+(a.tm?'<i class="tmbadge" title="Tapis (salle, aller-retour inclus)">TP</i>':'')+((running&&a.hr===0)?'<i class="tmbadge" title="FC non enregistrée">FC?</i>':'')+'</span>'+
+ '<span>'+(running?(mean?'<b>'+pace(mean)+'</b><small>work reps</small>':dist(a.km)+'<small>'+clock(a.seconds)+' moving</small>'):Math.round(a.seconds/60)+' min')+'</span></summary>'+
+ '<div class="inside">'+body+'</div></details>';
+}
+function sizBar(a){if(!a.siz||a.siz.length!==5)return '';const tot=sum(a.siz,x=>x)||1;const cols=CBMODE?['#cbd4d6','#90b3c4','#5b8cb0','#0072B2','#D55E00']:['#c2d4b8','#94b884','#5f9450','#33663a','#b3541e'];const segs=a.siz.map((s,i)=>s>0?'<i style="width:'+(s/tot*100).toFixed(1)+'%;background:'+cols[i]+'" title="Z'+(i+1)+' : '+clock(s)+' ('+Math.round(s/tot*100)+' %)"></i>':'').join('');return '<div class="sizbar" role="img" aria-label="Temps par zone de puissance">'+segs+'</div><small>Répartition du temps par zone de puissance Z1-Z5 (seuils 65/80/90/100 % de la CP du jour)</small>'}
+function rpeSel(a){const k=a.d+'|'+a.name;const v=feelGet(k);let o='<option value="">RPE —</option>';for(let i=1;i<=10;i++)o+='<option value="'+i+'"'+(v===i?' selected':'')+'>RPE '+i+(i<=3?' · très facile':i<=5?' · facile':i<=7?' · modéré':' · dur')+'</option>';return '<label style="font-size:12px;margin-right:8px">Ressenti <select data-rpe="'+esc(k)+'" style="font-size:12px">'+o+'</select></label>'}
+function render(){
+ const opened=[...document.querySelectorAll('details[open]')].map(n=>n.id);
+ const per=periodOf();
+ const w=per.from;
+ const t=totalsRange(per.from,per.to||add(per.from,6));
+ const tp=viewMode==='week'?totalsRange(add(w,-7),add(w,-1)):null;
+ const rpw=DATA.filter(a=>a.type==='Run'&&a.pw&&a.d>=per.from&&a.d<=(per.to||add(per.from,6)));
+ const dl=(a,b,fmt)=>((b-a)>=0?'▲ ':'▼ ')+fmt(Math.abs(b-a));
+ const plabel=viewMode==='week'?'Semaine du '+date(w):per.label;
+ try{const h='#sem='+per.from+(filter?'&f='+filter:'');if(location.hash!==h)history.replaceState(null,'',h)}catch{}
+ const metric=(v,k)=>'<div><b>'+v+'</b><small>'+k+'</small></div>';
+ el('overview').innerHTML='<div class="bench"><b>'+plabel+'</b></div><div class="metrics">'+
+   metric(dist(t[0]),'Distance')+'<div><b>'+movingTime(t[1])+'</b><small>Temps en mouvement</small></div>'+
+    metric(Math.round(t[2])+' min · '+dist(t[4])+' · '+(t[1]?Math.round(t[2]/t[1]*100):0)+'%','Fractionnés')+'<div><b>'+(t[3]||0).toFixed(1)+'</b><small>RSS total</small></div>'+
+    (rpw.length?'<div><b>'+Math.round(rpw.reduce((s,a)=>s+a.pw,0)/rpw.length)+' W</b><small>Puissance moy. ('+rpw.length+' séances)</small></div>':'')+'</div>'+
+   (tp?'<small style="display:block;margin:8px 0 0">vs semaine précédente : '+dl(tp[0],t[0],v=>v.toFixed(1)+' km')+' · '+dl(tp[1],t[1],v=>Math.round(v)+' min')+' · fractionnés '+dl(tp[2],t[2],v=>Math.round(v)+' min')+' · '+dl(tp[3],t[3],v=>Math.round(v)+' RSS')+'</small>':'')+
+   zonesBar(per.from,per.to||add(per.from,6));
+ const max=Math.max(1,...weeks.map(d=>totalsRange(d,add(d,6))[1]));
+ el('chart').innerHTML=weeks.slice().reverse().map(d=>{const tt=totalsRange(d,add(d,6));
+   return '<div class="chart"><button data-week="'+d+'" class="'+(d===weeks.at(-1)?'now':'')+'">'+date(d)+(d===weeks.at(-1)?' · en cours':'')+'</button><span class="track"><i class="bar" style="width:'+tt[1]/max*100+'%"></i><i class="workbar" style="width:'+tt[2]/max*100+'%"></i></span><span>'+movingTime(tt[1])+'</span></div>'}).join('');
+ const l=LOAD.at(-1);
+ const prev=LOAD[LOAD.length-8];
+ const acl=LOAD.slice(-3).reduce((t,x)=>t+x.rss,0);
+ const rampv=prev?l.ctl-prev.ctl:null;
+ el('load').innerHTML='<small>Au '+date(l?l.d:latest)+'</small>'+
+  (()=>{const avg7=LOAD.slice(-7).reduce((t,x)=>t+x.rss,0)/7;const proj=t=>{const c=l.ctl*Math.exp(-t/42)+avg7*(1-Math.exp(-t/42));const a=l.atl*Math.exp(-t/7)+avg7*(1-Math.exp(-t/7));return c-a};
+   return [['TSB projeté +7 j',proj(7)],['TSB projeté +14 j',proj(14)]]})(),  [['Charge chronique (CTL)',l?.ctl],['Charge aiguë (ATL)',l?.atl],['Charge aiguë 3 j (ACL)',acl],['Forme (TSB)',l?.tsb],['Ramp rate (7 j)',rampv]]
+  .map(([k,v])=>{const warn=(k.indexOf('Ramp')===0&&v>5)||(k.indexOf('Forme')===0&&v<-30);return '<div class="line loadrow'+(warn?' warn':'')+'"><span>'+k+'</span><b>'+(v==null?'—':(k.indexOf('Ramp')===0&&v>0?'+':'')+v.toFixed(1))+(warn?' ⚠':'')+'</b></div>'}).join('');
+ el('filters').innerHTML=names.map((s,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filter)+'" class="'+(i===filter?'active':'')+'">'+s+'</button>').join('');
+ const q=(el('q').value||'').trim().toLowerCase();
+ const inRange=a=>viewMode==='week'?monday(a.d)===w:(a.d>=per.from&&a.d<=per.to);
+ const list=DATA.filter(a=>q?a.name.toLowerCase().includes(q):(names[filter]==='Toute la période'?inRange(a):filters[names[filter]](a))).sort((a,b)=>b.d.localeCompare(a.d));
+ if(el('wprev'))wnav();
+ el('scope').innerHTML='<small>'+(q?'Recherche « '+esc(q)+' » · '+list.length:(names[filter]+' · '+list.length))+(list.length===1?' activité':' activités')+'</small>';
+ const vk=viewMode+'|'+per.from+'|'+filter+'|'+q;if(vk!==vLastKey){vLastKey=vk;vLimit=60}const shown=list.slice(0,vLimit);el('sessions').innerHTML=shown.map(card).join('')+(list.length>shown.length?'<button id="morebtn" style="margin:10px 0">Afficher plus ('+(list.length-shown.length)+' séances restantes)</button>':'');
+ for(const id of opened)if(el(id))el(id).open=true;
+ renderCoach(viewMode==='year'?{from:per.from,to:per.to,label:'Année '+per.from.slice(0,4)}:null);
+ renderHeatmap(viewMode==='year'?per.from.slice(0,4):latest.slice(0,4));
+ renderCP();
+}
+
+renderTrend();
+// panneuels replies : etat memorise
+const PANELS=['trendbox','notes','eim-table','progress-box','heatmapbox','cpbox'];
+try{for(const id of JSON.parse(localStorage.getItem('tl-open')||'[]'))if(PANELS.includes(id)&&el(id))el(id).open=true}catch{}
+document.body.addEventListener('toggle',e=>{if(PANELS.includes(e.target.id))try{localStorage.setItem('tl-open',JSON.stringify(PANELS.filter(id=>el(id)&&el(id).open)))}catch{}},true);
+// mode kiosque : #kiosk n'affiche que la courbe forme & fatigue
+if(/kiosk/.test(location.hash)){document.body.classList.add('kiosk');const tb=el('trendbox');if(tb)tb.open=true;document.title='Training log · kiosque'}
+if(/kiosk=cp/.test(location.hash)){document.body.classList.remove('kiosk');document.body.classList.add('kiosk-cp');const cb=el('cpbox');if(cb)cb.open=true;document.title='Training log · kiosque CP'}
+if(/kiosk=hm/.test(location.hash)){document.body.classList.remove('kiosk');document.body.classList.add('kiosk-hm');const hb=el('heatmapbox');if(hb)hb.open=true;document.title='Training log · kiosque heatmap'}
+// retour en haut de page
+const tt=document.createElement('button');tt.id='totop';tt.textContent='↑';tt.title='Haut de page';tt.onclick=()=>{try{window.scrollTo({top:0,behavior:'smooth'})}catch{window.scrollTo(0,0)}};document.body.appendChild(tt);
+window.addEventListener('scroll',()=>{tt.style.display=window.scrollY>400?'block':'none'},{passive:true});
+renderTrend();
+let cmpSel=[];let copyTo=null;
+function renderProgress(){
+ const box=el('progress');if(!box)return;
+ const groups={};
+ for(const a of DATA)if(a.reps?.length){
+  const k=repSpec(a)||a.name;
+  (groups[k]=groups[k]||[]).push(a);
+ }
+ box.innerHTML='';
+ for(const k of Object.keys(groups).sort()){
+  const list=groups[k].slice().sort((a,b)=>a.d.localeCompare(b.d));
+  if(list.length<2)continue;
+  const W=680,H=90,P=30;
+  const ps=list.map(a=>repMean(a)||0);
+  const lo=Math.min(...ps)*0.97,hi=Math.max(...ps)*1.03;
+  const x=i=>P+(list.length>1?i/(list.length-1):0)*(W-2*P);
+  const y=v=>H-P-(v-lo)/((hi-lo)||1)*(H-2*P);
+  let dots='',line='';
+  const tg=TARGETS[k]||null;
+  const band=tg?'<rect x="'+P+'" y="'+y(tg-3).toFixed(1)+'" width="'+(W-2*P)+'" height="'+Math.max(2,y(tg+12)-y(tg-3)).toFixed(1)+'" fill="#9bb87f" opacity="0.18"/>':'';
+  list.forEach((a,i)=>{
+   const pm=ps[i];
+   const pal=CBMODE?{ok:'#0072B2',fast:'#D55E00',slow:'#56B4E9'}:{ok:'#3f7d4e',fast:'#c2703d',slow:'#4a6fa5'};const base=tg==null?pal.ok:(pm<tg-3?pal.fast:pm>tg+12?pal.slow:pal.ok);
+   const c=cmpSel.find(s=>s.d===a.d&&s.k===k)?'#b3541e':base;
+   dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'"><title>'+date(a.d)+' · '+pace(pm)+'</title></circle>';
+  });
+  line=list.map((a,i)=>x(i).toFixed(1)+','+y(ps[i]).toFixed(1)).join(' ');
+  box.insertAdjacentHTML('beforeend','<div class="pgroup"><b>'+esc(k)+'</b> <small>'+list.length+' séances</small><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="3 3" opacity="0"/>'+band+'<polyline points="'+line+'" fill="none" stroke="#9bb87f" stroke-width="1.5"/>'+dots+'</svg>'+(tg?'<small style="display:block;margin:2px 0 0 '+P+'px">bande verte = cible '+clock(tg)+'/km (±) · point orange trop rapide, bleu trop lent</small>':'')+'</div>');
+ }
+ renderCompare();
+}
+function renderCompare(){
+ const c=el('compare');if(!c)return;
+ if(cmpSel.length<2){c.innerHTML=cmpSel.length?'<small>Sélectionnée : '+esc(cmpSel[0].d)+' — choisir d\'autres points de la même famille pour comparer (jusqu\'à 3).</small>':'';return}
+ const S=cmpSel.slice(-3);
+ const acts=S.map(s=>DATA.find(x=>x.d===s.d&&x.name===s.name)).filter(Boolean);
+ if(acts.length<2){c.innerHTML='';return}
+ const n=Math.max(...acts.map(a=>a.reps.length));
+ let rows='';
+ for(let i=0;i<n;i++){
+  const r0=acts[0].reps[i];
+  rows+='<tr><th>Rep '+(i+1)+'</th>'+acts.map(a=>{const r=a.reps[i];return '<td class="'+(r?paceCls(r.pace,targetOf(a)):'')+'">'+(r?pace(r.pace):'—')+'</td>'}).join('')+
+   '<td>'+(r0?acts.slice(1).map(a=>{const r=a.reps[i];return r?'<span class="'+paceCls(r.pace,targetOf(a))+'">'+((r0.pace-r.pace)>0?'+':'')+(r0.pace-r.pace)+'</span>':'—'}).join(' / '):'—')+'</td></tr>';
+ }
+ const meanRow='<tr><th>Allure moyenne</th>'+acts.map(a=>'<td class="'+paceCls(repMean(a),targetOf(a))+'"><b>'+pace(repMean(a))+'</b></td>').join('')+'<td>écart en s/km vs la 1re</td></tr>';
+ const recRow='<tr><th>Récup. moyenne</th>'+acts.map(a=>{const v=a.reps.filter(r=>r.rec);if(!v.length)return '<td>—</td>';const pm=sum(v,r=>r.rec.pace)/v.length,sm=sum(v,r=>r.rec.seconds)/v.length;return '<td>'+pace(pm)+' <small>'+clock(sm)+'</small></td>'}).join('')+'<td></td></tr>';
+ c.innerHTML='<h3 style="margin:10px 0 4px">Comparaison ('+acts.length+' séances)</h3><table style="min-width:520px"><tr><th></th>'+acts.map(a=>'<th>'+a.d+' '+esc(a.name)+'</th>').join('')+'<th>Écart</th></tr>'+meanRow+recRow+rows+'</table><button id="cmpclear" style="margin:6px 0">Effacer la sélection</button>';
+ el('cmpclear').onclick=()=>{cmpSel=[];renderProgress()};
+}
+
+// ---------- panneau Forme & suivi ----------
+function familyLast(){
+ const last={};
+ for(const a of DATA)if(a.reps?.length){const k=repSpec(a);if(k&&TARGETS[k]&&!(k in last))last[k]=a.d}
+ return last;
+}
+function renderCoach(rng){
+ const box=el('coach');if(!box)return;
+ rng=rng||null;
+ const days=[...new Set(DATA.filter(a=>a.type==='Run').map(a=>a.d))].sort();
+ // streaks
+ let cur=days.length?1:0;
+ for(let i=days.length-2;i>=0&&add(days[i],1)===days[i+1];i--)cur++;
+ let best=days.length?1:0,run=1;
+ for(let i=1;i<days.length;i++){run=add(days[i-1],1)===days[i]?run+1:1;if(run>best)best=run}
+ let gap=0;
+ for(let i=1;i<days.length;i++){const dd=(Date.parse(days[i])-Date.parse(days[i-1]))/86400000-1;if(dd>gap)gap=dd}
+ // monotonicite / strain (7 derniers jours)
+ const end=LOAD.at(-1)?.d||latest;
+ const dl=new Map(LOAD.map(x=>[x.d,x.rss]));
+ let wk=0,arr=[];
+ for(let d=add(end,-6);d<=end;d=add(d,1)){const v=dl.get(d)||0;wk+=v;arr.push(v)}
+ const mean=wk/7,sd=Math.sqrt(sum(arr,v=>(v-mean)*(v-mean))/7)||1;
+ const mono=mean/sd,strain=wk*mono;
+ // bloc en cours (semaines consecutives avec >=2 fractionnes)
+ const bl=[];
+ for(let i=weeks.length-1;i>=0;i--){const r=weekRuns(weeks[i]).filter(isInterval);if(r.length>=2)bl.push(weeks[i]);else break}
+ const blSessions=bl.reduce((t,w)=>t+weekRuns(w).filter(isInterval).length,0);
+ // equilibrage familles sur la plage affichee
+ const rf=rng?rng.from:add(end,-27),rt=rng?rng.to:end;
+ const cnt={};
+ for(const a of DATA)if(a.reps?.length&&a.d>=rf&&a.d<=rt){const k=repSpec(a)||'Autre';cnt[k]=(cnt[k]||0)+sum(a.reps,r=>r.seconds)/60}
+ const inR=a=>a.d>=rf&&a.d<=rt;
+ const lastF=familyLast();
+ let neg='Aucune famille de fractionnés récente.';
+ let worst=null;
+ for(const k of Object.keys(TARGETS)){
+  const d=lastF[k];
+  if(!d){worst={k,d:null};break}
+  if(!worst||d<worst.d)worst={k,d};
+ }
+ if(worst)neg=worst.d?('Famille la plus négligée : '+worst.k+' (dernière le '+date(worst.d)+')'):(worst.k+' jamais travaillé');
+ // dFC hebdo (8 dernieres semaines)
+ const dweeks=weeks.slice(-8);
+ const bars=dweeks.map(w=>{const ls=weekRuns(w).filter(a=>a.reps?.length);const v=ls.map(dHr).filter(x=>x!=null);return {w,v:v.length?sum(v,x=>x)/v.length:null}});
+ const maxd=Math.max(10,...bars.map(b=>b.v||0));
+ // records : meilleure allure tenue >=3 min et meilleure seance result
+ let bestEff=null;
+ for(const a of DATA)for(const r of a.reps||[])if(r.pace>0&&r.seconds>=180&&(!bestEff||r.pace<bestEff.pace))bestEff={d:a.d,pace:r.pace,sec:r.seconds,m:r.metres};
+ let race=null;
+ for(const a of DATA)if(isResult(a)&&a.km>=9.5&&(!race||a.d>race.d))race=a;
+ let vdot=null;
+ if(race){const v=a0=>a0.km*1000/a0.seconds*60;const vo2=0.000104*v(race)*v(race)+0.182254*v(race)-4.6;vdot=vo2/(race.seconds>3600?0.85:0.88)}
+ // ramp
+ const l7=LOAD.at(-1),p7=LOAD[LOAD.length-8];
+ const rampv=p7?l7.ctl-p7.ctl:null;
+ // records de la periode affichee
+ const longRun=[...DATA].filter(a=>a.type==='Run'&&inR(a)).sort((a,b)=>b.km-a.km)[0];
+ let bigW=null;
+ for(const wk2 of weeks)if(wk2>=rf&&add(wk2,6)<=add(rt,6)){const v=totalsRange(wk2,add(wk2,6))[1];if(!bigW||v>bigW.v)bigW={w:wk2,v}}
+ const famBest={};
+ for(const a of DATA)if(a.reps?.length&&inR(a)){const k=repSpec(a);if(!k||!TARGETS[k])continue;const m=repMean(a);if(m&&(!famBest[k]||m<famBest[k].m))famBest[k]={m,d:a.d}}
+ // EF (decouplage puissance/FC)
+ const efW=weeks.slice(-8).map(w=>{const v=weekRuns(w).filter(a=>ef(a)).map(a=>ef(a));return {w,v:v.length?sum(v,x=>x)/v.length:null}});
+ const ef7=efW.at(-1).v;
+ const efPrev=efW.slice(-4,-1).filter(b=>b.v).map(b=>b.v);
+ const efDrop=ef7&&efPrev.length>=2&&ef7<sum(efPrev,x=>x)/efPrev.length*0.95;
+const efMax=Math.max(1,...efW.map(b=>b.v||0));
+const feels7=DATA.filter(a=>a.type==='Run'&&a.d>add(end,-7)).map(a=>feelGet(a.d+'|'+a.name)).filter(v2=>v2);
+const rpe7=feels7.length?sum(feels7,v2=>v2)/feels7.length:null;
+let wkGoal=0;try{wkGoal=parseFloat(localStorage.getItem('tl-goal'))||0}catch{}
+const wkKm=sum(weekRuns(monday(end)),a=>a.km);
+ // conformite EIM sur la periode
+ const conf=[];
+ for(const a of DATA)if(a.reps?.length&&inR(a)){const k=repSpec(a);if(k&&EIM_STD[k])conf.push(a.reps.length/EIM_STD[k])}
+ const confPct=conf.length?sum(conf,x=>x)/conf.length*100:null;
+ // chaussures
+ const shoeCur=SHOES.filter(s=>!s.ret).sort((a,b)=>b.last.localeCompare(a.last));
+ const lrs=DATA.filter(isLongRun).map(a=>a.d).sort().at(-1);
+ const lrOld=lrs&&add(lrs,10)<end;
+ box.innerHTML=
+  (lrOld?'<p class="suggest"><b>⚠ Sortie longue</b> : dernière le '+date(lrs)+', plus de 10 jours. Envisager une SL cette semaine.</p>':'')+
+  '<p class="finish">Référence courante : <b>'+esc(REF.name)+'</b> le '+date(REF.d)+' · '+REF.km+' km en '+clock(REF.time)+' ('+pace(SEUIL)+'/km) · toutes les allures EIM et cibles sont calées dessus'+(REF.marked?' · marquée ★':'')+'</p>'+
+  '<p class="finish">Prédictions Stryd (CP '+PRED_CP+' W du jour) : 5 km <b>'+PRED[0].t+'</b> · 10 km <b>'+PRED[1].t+'</b> · semi <b>'+PRED[2].t+'</b></p>'+
+  '<p class="finish">Objectif hebdo : <input id="goalkm" type="number" min="0" step="0.5" value="'+wkGoal+'" style="width:70px" title="Modifier l objectif puis recliquer ailleurs"> km · réalisé cette semaine <b>'+wkKm.toFixed(1)+' km</b>'+(wkGoal>0?' ('+Math.round(wkKm/wkGoal*100)+' % du plan)':'')+'</p>'+
+  (rampv!=null&&rampv>5?'<p class="suggest"><b>⚠ Ramp rate '+fmtS(rampv)+' CTL/7 j</b> — montée de charge rapide, risque de blessure ; maintenir avant d\'augmenter.</p>':'')+
+  (l7&&l7.tsb<-30?'<p class="suggest"><b>⚠ TSB '+l7.tsb.toFixed(0)+'</b> — dette de fraîcheur élevée, prévoir de l\'endurance facile.</p>':'')+
+  '<p class="suggest">Prochaine séance suggérée : <b>'+neg+'</b> · cible '+clock(TARGETS[worst?.k]||SEUIL)+'/km</p>'+
+  '<div class="crow">'+
+  '<div class="stat"><b>'+cur+' j</b><small>série en cours</small></div>'+
+  '<div class="stat"><b>'+best+' j</b><small>plus longue série</small></div>'+
+  '<div class="stat"><b>'+gap+' j</b><small>plus longue interruption</small></div>'+
+  '<div class="stat"><b>'+(bl.length?bl.length+' sem':'—')+'</b><small>bloc EIM en cours ('+blSessions+' séances)</small></div>'+
+  '<div class="stat"><b>'+wk.toFixed(0)+'</b><small>RSS 7 j</small></div>'+
+  '<div class="stat"><b>'+mono.toFixed(2)+'</b><small>monotonicity (Foster)</small></div>'+
+  '<div class="stat"><b>'+strain.toFixed(0)+'</b><small>strain</small></div>'+
+  '<div class="stat"><b>'+(ef7?ef7.toFixed(2):'—')+'</b><small>EF 7 j (W/bpm)</small></div>'+
+  '<div class="stat"><b>'+(rpe7!=null?rpe7.toFixed(1):'—')+'</b><small>RPE moyen 7 j</small></div>'+
+  '<div class="stat"><b>'+(confPct!=null?Math.round(confPct)+' %':'—')+'</b><small>conformité EIM (reps/standard)</small></div>'+
+  '</div>'+
+  (vdot?'<p><small>VO2max estimé (Daniels simplifié, '+date(race.d)+' '+esc(race.name)+') : <b>'+vdot.toFixed(1)+'</b></small></p>':'')+
+  (bestEff?'<p><small>Meilleure allure ≥ 3 min : <b>'+pace(bestEff.pace)+'/km</b> ('+Math.round(bestEff.m)+' m le '+date(bestEff.d)+')</small></p>':'')+
+  ''+(efDrop?'<p class="suggest"><b>⚠ EF en baisse</b> ('+ef7.toFixed(2)+' vs '+ (sum(efPrev,x=>x)/efPrev.length).toFixed(2)+' W/bpm sur les 4 semaines d\'avant) : économie de course dégradée, possible fatigue accumulée.</p>':'')+
+  '<h3 style="margin:12px 0 4px">Chaussures (période Stryd, non retirées en premier)</h3>'+
+  shoeCur.map(s=>'<div class="line loadrow'+(!s.ret&&s.km>700?' warn':'')+'"><span>'+esc(s.name)+' · '+s.n+' séances · dernière le '+date(s.last)+'</span><b>'+s.km.toFixed(0)+' km'+(s.km>700?' ⚠':'')+'</b></div>').join('')+
+  '<h3 style="margin:12px 0 4px">Équilibre des familles ('+(rng?rng.label:'4 dernières semaines')+', min de travail)</h3>'+
+  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+(cnt[k]?Math.round(cnt[k])+' min':'—')+'</b></div>').join('')+
+  '<h3 style="margin:12px 0 4px">ΔFC pic → fin de récupération (moyenne hebdo, 8 dernières semaines)</h3>'+
+  '<div class="crow" style="margin:6px 0">'+
+  '<div class="stat"><b>'+(longRun?longRun.km.toFixed(1)+' km':'—')+'</b><small>plus longue sortie ('+(longRun?date(longRun.d):'')+')</small></div>'+
+  '<div class="stat"><b>'+(bigW?movingTime(bigW.v):'—')+'</b><small>plus grosse semaine ('+(bigW?date(bigW.w):'')+')</small></div>'+
+  '</div>'+
+  '<h3 style="margin:12px 0 4px">EF hebdo (W/bpm, 8 dernières semaines)</h3>'+
+  '<div class="hbars">'+efW.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?Math.min(100,b.v/efMax*100):0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(2):'—')+'</small></div>').join('')+'</div>'+
+  '<h3 style="margin:12px 0 4px">Meilleure séance par famille sur la période</h3>'+
+  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+(famBest[k]?pace(famBest[k].m)+' <small>'+date(famBest[k].d)+'</small>':'—')+'</b></div>').join('')+
+  '<div class="hbars">'+bars.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?b.v/maxd*100:0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(0)+' bpm':'—')+'</small></div>').join('')+'</div>';
+}
+function renderHeatmap(year){
+ const box=el('heatmap');if(!box)return;
+ const dl=new Map(LOAD.map(x=>[x.d,x.rss]));
+ const colors=CBMODE?['#e8e8e2','#cbd4d6','#90b3c4','#5b8cb0','#2b5d8a']:['#e4e9e1','#c2d4b8','#94b884','#5f9450','#33663a'];
+ const lv=v=>v<=0?0:v<25?1:v<50?2:v<100?3:4;
+ let html='';
+ const MONTHS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+ for(let m=1;m<=12;m++){
+  const start=year+'-'+String(m).padStart(2,'0')+'-01';
+  const lastD=new Date(Date.UTC(+year,m,0)).toISOString().slice(0,10);
+  let cells='';
+  for(let d=start;d<=lastD;d=add(d,1)){
+   const v=dl.get(d)||0;
+   cells+='<i class="'+(d===new Date().toISOString().slice(0,10)?'today':'')+'" style="background:'+colors[lv(v)]+'" title="'+d+' · RSS '+v.toFixed(0)+'"></i>';
+  }
+  html+='<div><div class="hmm">'+cells+'</div><small>'+MONTHS[m-1]+'</small></div>';
+ }
+ box.innerHTML='<div class="hmrow">'+html+'</div><small>Un carré = un jour · plus foncé = RSS plus élevé · '+year+'</small>';
+}
+function renderCP(){
+ const box=el('cpchart'),st=el('cpstats');if(!box||!st)return;
+ const pts=CP.filter(x=>x.cp>0);
+ if(!pts.length){box.innerHTML='';st.innerHTML='';return}
+ const w=760,h=170,pad=30;
+ const t0=Date.parse(pts[0].d),t1=Date.parse(pts[pts.length-1].d)||1;
+ const lo=Math.min(...pts.map(p=>p.cp))-5,hi=Math.max(...pts.map(p=>p.cp))+5;
+ const X=d=>pad+(Date.parse(d)-t0)/(t1-t0)*(w-2*pad);
+ const Y=c=>h-pad-(c-lo)/(hi-lo)*(h-2*pad);
+ const cur=pts[pts.length-1];
+const sm=pts.map((_,i)=>{const w2=pts.slice(Math.max(0,i-6),i+1);return w2.reduce((t2,p2)=>t2+p2.cp,0)/w2.length});
+ const first90=pts.filter(p=>Date.parse(p.d)>=t1-90*86400000)[0]||pts[0];
+ const peak=pts.reduce((m,p)=>p.cp>m.cp?p:m,pts[0]);
+ st.innerHTML='<div class="crow">'+
+  '<div class="stat"><b>'+cur.cp+' W</b><small>CP actuelle ('+date(cur.d)+')</small></div>'+
+  '<div class="stat"><b>'+fmtS(cur.cp-first90.cp)+' W</b><small>'+((t1-Date.parse(first90.d))>91*86400000?'Δ depuis '+date(first90.d):'Δ 90 jours')+'</small></div>'+
+  '<div class="stat"><b>'+peak.cp+' W</b><small>pic ('+date(peak.d)+')</small></div>'+
+  '</div>';
+ box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto" role="img" aria-label="Courbe Critical Power">'+
+  '<line x1="'+pad+'" y1="'+Y(cur.cp)+'" x2="'+(w-pad)+'" y2="'+Y(cur.cp)+'" stroke="#33663a" stroke-dasharray="4 3" stroke-width="1.5"/>'+
+  '<polyline fill="none" stroke="#2c4a30" stroke-width="2" points="'+pts.map(p=>X(p.d).toFixed(1)+','+Y(p.cp).toFixed(1)).join(' ')+'"/>'+
+  '<polyline fill="none" stroke="#b3541e" stroke-width="1.5" opacity="0.8" points="'+sm.map((v,i)=>X(pts[i].d).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>'+
+  '</svg><small>CP Stryd du '+date(pts[0].d)+' au '+date(cur.d)+' · courbe fine = moyenne glissante 7 points</small>'+pzTable(cur.cp);
+}
+function pzTable(cp){const z=[[1,'Endurance (récup)',0,65],[2,'Endurance fondamentale',65,80],[3,'Tempo / modéré',80,90],[4,'Seuil',90,100],[5,'VO2max et plus',100,200]];return '<h4 style="margin:10px 0 4px">Zones de puissance (sur CP du jour)</h4><table class="reptable"><tr><th>Zone</th><th>Intensité</th><th>% CP</th><th>Bornes (CP '+cp+' W)</th></tr>'+z.map(r=>'<tr><td>Z'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'-'+(r[3]>130?'100+':r[3])+' %</td><td>'+Math.round(cp*r[2]/100)+(r[3]>130?'+ W':' – '+Math.round(cp*r[3]/100)+' W')+'</td></tr>').join('')+'</table>'}
+function copySession(a,btn){
+ const mean=repMean(a);
+ let t=a.d+' · '+a.name+(a.tm?' (tapis)':'')+'\n';
+ t+=dist(a.km)+' · '+clock(a.seconds)+' moving · '+pace(a.seconds/a.km)+'/km global · FC '+hr(a.hr)+' · RSS '+(a.rss??'—')+(a.pw?' · P '+Math.round(a.pw)+' W':'')+'\n';
+ if(mean)t+='Work reps '+pace(mean)+'/km · FC moyenne reps '+workRepHR(a)+'\n';
+ if(a.reps?.length)t+=a.reps.map((r,i)=>'rep '+(i+1)+' : '+Math.round(r.metres||0)+' m '+pace(r.pace)+'/km '+clock(r.seconds)+' (FC '+Math.round(r.hr)+(r.rec?', récup '+pace(r.rec.pace)+'/km '+clock(r.rec.seconds):'')+')').join('\n')+'\n';
+ const done=()=>{if(btn){btn.textContent='Copié !';setTimeout(()=>{btn.textContent='Copier la fiche'},1500)}};
+ try{navigator.clipboard.writeText(t).then(done,()=>fallback(t,done))}catch{fallback(t,done)}
+ function fallback(txt,cb){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb()}catch{}ta.remove()}
+}
+el('updated').textContent='Mis à jour '+date(latest);
+const lt=LOAD.at(-1);if(lt)document.title='Training log · TSB '+(lt.tsb>0?'+':'')+lt.tsb.toFixed(0);
+el('week').innerHTML=weeks.slice().reverse().map(w=>'<option value="'+w+'">'+date(w)+(add(w,6)>latest?' · en cours':' – '+date(add(w,6)))+'</option>').join('');
+el('week').onchange=()=>render();
+try{const hm=location.hash.match(/sem=(\d{4}-\d{2}-\d{2})(?:&f=(\d+))?/);if(hm){if(weeks.includes(hm[1])&&viewMode==='week')el('week').value=hm[1];else if(viewMode!=='week')anchor=hm[1];if(hm[2]&&names[+hm[2]])filter=+hm[2]}}catch{}
+const wnav=()=>{
+ const sel=el('week'),i=sel.selectedIndex;
+ sel.disabled=viewMode!=='week';
+ el('wtoday').disabled=viewMode==='week'&&sel.value===weeks.at(-1);
+ if(viewMode!=='week'){const per=periodOf();const lo=weeks.at(0),hi=weeks.at(-1);el('wprev').disabled=per.from<=lo;el('wnext').disabled=per.from>=monthStart(hi);return}
+ el('wprev').disabled=i>=sel.options.length-1;
+ el('wnext').disabled=i<=0;
+};
+const wgo=d=>{const sel=el('week');sel.value=d;render()};
+const vshift=k=>{
+ if(viewMode==='week'){const sel=el('week');const i=sel.selectedIndex-k;/* menu du plus recent (0) au plus ancien : fleche gauche = plus ancien */if(i>=0&&i<sel.options.length)wgo(sel.options[i].value)}
+ else{const per=periodOf();anchor=k>0?addMonth(per.from,viewMode==='month'?1:12):addMonth(per.from,viewMode==='month'?-1:-12);render()}
+};
+el('wprev').onclick=()=>vshift(-1);
+el('wnext').onclick=()=>vshift(1);
+el('wtoday').onclick=()=>{if(viewMode==='week')wgo(weeks.at(-1));else{anchor=null;render()}};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+ const m=el('trendmodal');if(m)return;
+ if(e.key==='ArrowLeft')el('wprev').click();
+ if(e.key==='ArrowRight')el('wnext').click();
+});
+el('chart').onclick=e=>{if(e.target.dataset.week){el('week').value=e.target.dataset.week;render();for(const a of rangeRuns(e.target.dataset.week,add(e.target.dataset.week,6)))if(el(a.d))el(a.d).open=true;try{el('sessions').scrollIntoView({behavior:'smooth'})}catch{}}}
+el('sessions').addEventListener('click',e=>{
+ const t=e.target;
+ if(t.id==='morebtn'){vLimit+=100;render();return}
+ if(t.dataset&&t.dataset.sort){const[d,k]=t.dataset.sort.split('|');const st=repSort[d];repSort[d]=st&&st.k===k?{k,asc:!st.asc}:{k,asc:true};render();return}
+ if(t.dataset&&t.dataset.copy){const[d,n]=t.dataset.copy.split('|');const a=DATA.find(x=>x.d===d&&x.name===n);if(a){copySession(a,t);el('status').textContent='Fiche du '+date(d)+' copiée.';clearTimeout(copyTo);copyTo=setTimeout(()=>{el('status').textContent=''},2000)}}
+ if(t.dataset&&t.dataset.ref){const k=t.dataset.ref;try{if(localStorage.getItem('tl-ref')===k){localStorage.removeItem('tl-ref');try{localStorage.removeItem('tl-refkm')}catch{}}else{localStorage.setItem('tl-ref',k);let okm=0;try{okm=parseFloat(window.prompt('Distance officielle de la course (km) · laisser vide pour garder la distance GPS corrigée',''))||0}catch{};try{if(okm>0)localStorage.setItem('tl-refkm',String(okm));else localStorage.removeItem('tl-refkm')}catch{}}}catch{}location.reload()}
+ if(t.dataset&&t.dataset.races){const[d,n]=t.dataset.races.split('|');const a=DATA.find(x=>x.d===d&&x.name===n);if(a){const rk=a.tm?a.km-1.6:a.km,rs=a.tm?a.seconds-600:a.seconds;const line=' {d:'+JSON.stringify(a.d)+',name:'+JSON.stringify(a.name)+',km:'+rk.toFixed(1)+',time:'+Math.round(rs)+'},';const done=()=>{el('status').textContent='Ligne RACES copiée : '+line;clearTimeout(copyTo);copyTo=setTimeout(()=>{el('status').textContent=''},4000)};try{navigator.clipboard.writeText(line).then(done)}catch{done()}}}
+});
+el('sessions').addEventListener('change',e=>{const s=e.target;if(s.dataset&&s.dataset.rpe){const k=s.dataset.rpe;const f=feelAll();if(s.value)f[k]=+s.value;else delete f[k];try{localStorage.setItem('tl-feel',JSON.stringify(f))}catch{}render()}});
+document.body.addEventListener('change',e=>{if(e.target.id==='goalkm'){try{localStorage.setItem('tl-goal',String(parseFloat(e.target.value)||0))}catch{}render()}});
+el('units').onchange=()=>{try{localStorage.setItem('tl-units',el('units').value)}catch{}render();renderProgress()};
+el('mode').onchange=()=>{try{localStorage.setItem('tl-mode',el('mode').value)}catch{}render();renderProgress()};
+el('filters').onclick=e=>{if(e.target.dataset.filter!==undefined){filter=+e.target.dataset.filter;render()}};
+el('q').oninput=()=>render();
+try{if(localStorage.getItem('tl-dark')==='1')document.body.classList.add('dark')}catch{}
+el('dkmode').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('tl-dark',document.body.classList.contains('dark')?'1':'0')}catch{}};
+try{if(CBMODE)document.body.classList.add('cb')}catch{}
+el('cbmode').onclick=()=>{CBMODE=!CBMODE;document.body.classList.toggle('cb',CBMODE);try{localStorage.setItem('tl-cb',CBMODE?'1':'0')}catch{}render();renderProgress()};
+const vmSync=()=>{for(const b of document.querySelectorAll('#vmodes button'))b.classList.toggle('active',b.dataset.vm===viewMode)};
+vmSync();
+document.getElementById('vmodes').onclick=e=>{const v=e.target.dataset.vm;if(!v)return;viewMode=v;try{localStorage.setItem('tl-vm',v)}catch{}anchor=null;vmSync();render()};
+el('progress').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.cmp;if(!v)return;const [k,d]=v.split('|');const i=cmpSel.findIndex(s=>s.d===d&&s.k===k);if(i>=0)cmpSel.splice(i,1);else{cmpSel=cmpSel.filter(s=>s.k===k);cmpSel.push({k,d,name:DATA.find(a=>a.d===d&&(repSpec(a)||a.name)===k).name});if(cmpSel.length>3)cmpSel.shift()}renderProgress()});
+if(!DATA.length)el('status').textContent='Aucune donnée.';
+renderProgress();
+el('printb').onclick=()=>{const was=[];document.querySelectorAll('details:not([open])').forEach(d=>{d.open=true;was.push(d)});setTimeout(()=>{try{window.print()}catch{}setTimeout(()=>was.forEach(d=>d.open=false),400)},60)};
+el('backup').onclick=()=>{
+ const t=new Date().toISOString().slice(0,10);
+ const u=URL.createObjectURL(new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'}));
+ const l=document.createElement('a');l.href=u;l.download='training-log-'+t+'.html';l.click();URL.revokeObjectURL(u);
+};
+el('exportj').onclick=()=>{
+ const u=URL.createObjectURL(new Blob([JSON.stringify(DATA)],{type:'application/json'}));
+ const l=document.createElement('a');l.href=u;l.download='training-log.json';l.click();URL.revokeObjectURL(u);
+};
+el('csv').onclick=()=>{
+ const rows=[['date','type','nom','secondes','km','fc_moy','rss','tapis']];
+ for(const a of DATA)rows.push([a.d,a.type,a.name,a.seconds,a.km,a.hr,a.rss,a.tm?1:0]);
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ const l=document.createElement('a');l.href=u;l.download='training-log.csv';l.click();URL.revokeObjectURL(u);
+};
+render();
+
+</script>
+</html>
