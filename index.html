@@ -160,6 +160,11 @@ body.dark .setmenu{background:#1a2820;color:#d8e4da;border-color:#33463a}
 #sessionsbox>summary #scope{margin-left:auto}
 #sessionsbox .inside,#sessionsbox>#q,#sessionsbox>#filters,#sessionsbox>#sessions,#sessionsbox>#status{margin-left:16px;margin-right:16px}
 body.kiosk #sessionsbox,body.kiosk-cp #sessionsbox,body.kiosk-hm #sessionsbox{display:none!important}
+
+/* v4 : bouton Reglages lisible en mode clair (le details herite du fond blanc global) */
+#settings{background:transparent;border:0;border-radius:0}
+#settings>summary{color:#fff}
+#settings>summary:hover{background:rgba(255,255,255,.12)}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
