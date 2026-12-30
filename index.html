@@ -188,7 +188,7 @@ body.dark .shoebar{background:#223229}
 .metrics small{font-size:9px}
 }
 .sgwrap{margin:10px 0 6px;overflow-x:auto;color:#506656}.sg{display:block;width:100%;min-width:520px;height:auto}.sgnote{display:block;margin-top:3px}body.dark .sgwrap{color:#93a798}
-.eimsummary{font-size:13px;margin:7px 0;color:#506656}.autocmp{margin:5px 0 7px}.nsm{margin:12px 0;padding:10px;border:1px solid #d5dbd0;border-radius:9px;background:#fff}.nsmdays{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));gap:4px;overflow-x:auto;margin:7px 0}.nsmday{min-width:74px;padding:5px;border:1px solid #d5dbd0;border-radius:6px;font-size:11px}.nsmday span{display:block;min-height:30px;font-weight:600}.nsmday small{display:block}.nsmday.dur{border-color:#c05a1e;background:#fff3eb}.nsmday.eim{border-color:#7a985d;background:#eef4e7}.nsmday.repos{opacity:.55}.nsmbrief{display:block;margin-top:5px}.nsmalert{display:block;margin-top:5px;color:#b3541e}.sglazy{min-height:30px}.sgcursor{pointer-events:none}body.dark .nsm{background:#1a2820;border-color:#33463a}body.dark .eimsummary{color:#93a798}body.dark .nsmday.dur{background:#382820}body.dark .nsmday.eim{background:#243428}
+.eimsummary{font-size:13px;margin:7px 0;color:#506656}.autocmp{margin:5px 0 7px}.eimweek{margin:12px 0;padding:10px;border:1px solid #d5dbd0;border-radius:9px;background:#fff}.eimdays{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));gap:4px;overflow-x:auto;margin:7px 0}.eimday{min-width:74px;padding:5px;border:1px solid #d5dbd0;border-radius:6px;font-size:11px}.eimday span{display:block;min-height:30px;font-weight:600}.eimday small{display:block}.eimday.ok{border-color:#7a985d;background:#eef4e7}.eimday.miss{border-color:#c05a1e;background:#fff3eb}.eimday.repos{opacity:.55}.eimbrief{display:block;margin-top:5px}.eimnote{display:block;margin-top:5px;color:#506656}body.dark .eimweek{background:#1a2820;border-color:#33463a}body.dark .eimsummary{color:#93a968}body.dark .eimday.ok{background:#243428}body.dark .eimday.miss{background:#382820}body.dark .eimnote{color:#93a968}.sglazy{min-height:30px}.sgcursor{pointer-events:none}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
@@ -665,26 +665,39 @@ function mountSessionGraph(box){
 }
 function mountOpenGraphs(){document.querySelectorAll('details.item[open]').forEach(mountSessionGraph)}
 
-// Repères NSM visibles dans la semaine, sans nouvel onglet.
-const isHardSession=a=>a.type==='Run'&&(isResult(a)||(a.rpe||0)>=7||/^course$|difficile|^seuil|anaerobie|c[oô]t|sprint|time[ -]?trial/i.test(a.name));
-function nsmWeek(w){
- const runs=weekRuns(w),hard=runs.filter(isHardSession),active=new Set(runs.map(a=>a.d)).size;
- const alerts=new Set();
- if(hard.length>1)alerts.add(hard.length+' séances dures repérées, repère NSM : 1 maximum');
- for(const a of hard)for(const b of hard)if(b.d>a.d&&b.d<=add(a.d,2))alerts.add('Récupération J+2 à vérifier : '+date(a.d)+' puis '+date(b.d));
- const nextRace=RACES.filter(r=>r.d>latest).sort((a,b)=>a.d.localeCompare(b.d))[0];
- if(nextRace){const j=Math.round((Date.parse(nextRace.d)-Date.parse(latest))/86400000);if(j<=10&&hard.length)alerts.add('Taper J-'+j+' : séance dure à reconsidérer')}
- const labels=['L','M','M','J','V','S','D'];
- const days=labels.map((lab,i)=>{
-  const d=add(w,i),acts=DATA.filter(a=>a.d===d),runs0=acts.filter(a=>a.type==='Run');
-  const cls=acts.some(isHardSession)?'dur':runs0.some(isInterval)?'eim':runs0.length?'facile':acts.some(a=>a.type==='Strength')?'renfort':acts.length?'cross':'repos';
-  const name=acts.length?acts.map(a=>a.name).join(' + '):'Repos',short=name.length>22?name.slice(0,21)+'…':name;
-  const meta=acts.length?(sum(runs0,a=>a.km)||0).toFixed(1)+' km'+(acts.some(a=>a.tm)?' · TP':'')+(acts.find(a=>a.rpe)?' · RPE '+acts.find(a=>a.rpe).rpe:''):'—';
-  return '<div class="nsmday '+cls+'" title="'+esc(name)+'"><small>'+lab+' '+d.slice(8)+'</small><span>'+esc(short)+'</span><small>'+meta+'</small></div>';
- }).join('');
- const tmKm=sum(runs.filter(a=>a.tm),a=>a.km),outKm=sum(runs.filter(a=>!a.tm),a=>a.km),eim=runs.filter(a=>a.reps?.length).length,noHr=runs.filter(a=>!a.hr).length;
- return '<section class="nsm" aria-label="Repères NSM de la semaine"><div class="line"><b>NSM · '+active+'/7 jours</b><small>objectif 6-7 · '+hard.length+' séance(s) dure(s) repérée(s)</small></div><div class="nsmdays">'+days+'</div><small class="nsmbrief">Bilan : '+(tmKm+outKm).toFixed(1)+' km dont '+tmKm.toFixed(1)+' tapis et '+outKm.toFixed(1)+' extérieur · '+eim+' séance(s) EIM · '+noHr+' sans FC</small>'+(alerts.size?'<small class="nsmalert">'+[...alerts].join(' · ')+'</small>':'')+'</section>';
+// Cycle EIM hebdomadaire de Xavier.
+const EIM_WEEK=[
+ {label:'10x400',kind:'interval',n:10,spec:'400 m',dist:400},
+ {label:'6x1000',kind:'interval',n:6,spec:'1000 m',dist:1000},
+ {label:'15x200',kind:'interval',n:15,spec:'200 m',dist:200},
+ {label:'6x1000',kind:'interval',n:6,spec:'1000 m',dist:1000},
+ {label:'10x400',kind:'interval',n:10,spec:'400 m',dist:400},
+ {label:'Repos',kind:'rest'},
+ {label:'Fartlek',kind:'fartlek'}
+];
+function eimPlanMatch(a,p){
+ if(p.kind==='fartlek')return /fartlek/i.test(a.name);
+ const byName=new RegExp('(?:^|\\D)'+p.n+'\\s*[x×]\\s*'+p.dist+'(?:\\D|$)','i').test(a.name);
+ const countOk=a.reps?.length?a.reps.length===p.n:byName;
+ return repSpec(a)===p.spec&&countOk;
 }
+function eimWeek(w){
+ const runs=weekRuns(w),tmKm=sum(runs.filter(a=>a.tm),a=>a.km),outKm=sum(runs.filter(a=>!a.tm),a=>a.km);
+ const eim=runs.filter(a=>a.reps?.length).length,noHr=runs.filter(a=>!a.hr).length;
+ let matched=0;
+ const labels=['L','M','M','J','V','S','D'];
+ const days=EIM_WEEK.map((p,i)=>{
+  const d=add(w,i),acts=DATA.filter(a=>a.d===d),runs0=acts.filter(a=>a.type==='Run');
+  const ok=p.kind==='rest'?acts.length===0:runs0.some(a=>eimPlanMatch(a,p));
+  if(ok&&p.kind!=='rest')matched++;
+  const cls=p.kind==='rest'?(ok?'repos':'miss'):ok?'ok':'miss';
+  const name=acts.length?acts.map(a=>a.name).join(' + '):'Repos',short=name.length>22?name.slice(0,21)+'…':name;
+  const meta=runs0.length?(sum(runs0,a=>a.km)||0).toFixed(1)+' km'+(runs0.some(a=>a.tm)?' · TP':''):'—';
+  return '<div class="eimday '+cls+'" title="Prévu : '+esc(p.label)+' · Réalisé : '+esc(name)+'"><small>'+labels[i]+' '+d.slice(8)+' · '+esc(p.label)+'</small><span>'+esc(short)+'</span><small>'+meta+'</small></div>';
+ }).join('');
+ return '<section class="eimweek" aria-label="Cycle EIM de la semaine"><div class="line"><b>EIM · semaine type</b><small>'+matched+'/6 séances du cycle repérées</small></div><div class="eimdays">'+days+'</div><small class="eimbrief">Bilan : '+(tmKm+outKm).toFixed(1)+' km dont '+tmKm.toFixed(1)+' tapis et '+outKm.toFixed(1)+' extérieur · '+eim+' séance(s) EIM · '+noHr+' sans FC</small><small class="eimnote">Repère du cycle EIM, pas une limite de séances dures.</small></section>';
+}
+
 function render(){
  const opened=[...document.querySelectorAll('details[open]')].map(n=>n.id);
  const per=periodOf();
@@ -703,7 +716,7 @@ function render(){
     metric(Math.round(t[2])+' min · '+dist(t[4])+' · '+(t[1]?Math.round(t[2]/t[1]*100):0)+'%','Fractionnés')+'<div><b>'+(t[3]||0).toFixed(1)+'</b><small>RSS total</small></div>'+
     (rpw.length?'<div><b>'+Math.round(rpw.reduce((s,a)=>s+a.pw,0)/rpw.length)+' W</b><small>Puissance moy. '+rpwSurface+' ('+rpw.length+')</small></div>':'')+'</div>'+
    (tp?'<small style="display:block;margin:8px 0 0">vs semaine précédente : '+dl(tp[0],t[0],v=>v.toFixed(1)+' km')+' · '+dl(tp[1],t[1],v=>Math.round(v)+' min')+' · fractionnés '+dl(tp[2],t[2],v=>Math.round(v)+' min')+' · '+dl(tp[3],t[3],v=>Math.round(v)+' RSS')+'</small>':'')+
-   zonesBar(per.from,per.to||add(per.from,6))+(viewMode==='week'?nsmWeek(w):'');
+   zonesBar(per.from,per.to||add(per.from,6))+(viewMode==='week'?eimWeek(w):'');
  const max=Math.max(1,...weeks.map(d=>totalsRange(d,add(d,6))[1]));
  el('chart').innerHTML=weeks.slice().reverse().map(d=>{const tt=totalsRange(d,add(d,6));
    return '<div class="chart"><button data-week="'+d+'" class="'+(d===weeks.at(-1)?'now':'')+'">'+date(d)+(d===weeks.at(-1)?' · en cours':'')+'</button><span class="track"><i class="bar" style="width:'+tt[1]/max*100+'%"></i><i class="workbar" style="width:'+tt[2]/max*100+'%"></i></span><span>'+movingTime(tt[1])+'</span></div>'}).join('');
