@@ -144,7 +144,7 @@ body.dark #tabs button.on{background:#3c6b4c;color:#fff}
 @media screen{main>[data-tab]:not(.on){display:none}}
 @media print{#tabs{display:none!important}}
 body.kiosk #tabs,body.kiosk-cp #tabs,body.kiosk-hm #tabs{display:none!important}
-body.kiosk .pair{display:grid!important}
+body.kiosk .pair{display:none!important}body.kiosk #trendbox{display:block!important}
 #settings{position:relative}
 #settings>summary{list-style:none;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
 #settings>summary::-webkit-details-marker{display:none}
@@ -161,6 +161,14 @@ body.dark .setmenu{background:#1a2820;color:#d8e4da;border-color:#33463a}
 #sessionsbox .inside,#sessionsbox>#q,#sessionsbox>#filters,#sessionsbox>#sessions,#sessionsbox>#status{margin-left:16px;margin-right:16px}
 body.kiosk #sessionsbox,body.kiosk-cp #sessionsbox,body.kiosk-hm #sessionsbox{display:none!important}
 
+/* v6 : suivi des chaussures et courbe forme/fatigue toujours visible */
+.shoebar{height:6px;background:#e8eddf;border-radius:3px;overflow:hidden;margin:5px 0 3px}
+.shoebar i{display:block;height:100%;background:#7a985d}
+.loadrow.warn .shoebar i{background:#b3541e}
+.loadrow.ret .shoebar i{background:#9aa69c}
+body.dark .shoebar{background:#223229}
+#trendbox{width:100%}
+
 /* v4 : bouton Reglages lisible en mode clair (le details herite du fond blanc global) */
 #settings{background:transparent;border:0;border-radius:0}
 #settings>summary{color:#fff}
@@ -174,12 +182,12 @@ body.kiosk #sessionsbox,body.kiosk-cp #sessionsbox,body.kiosk-hm #sessionsbox{di
 <div class="pair">
 <section class="panel"><h2>Course de la semaine</h2><small>Temps en mouvement · bande foncée = fractionnés</small><div class="chartsection" id="chart"></div></section>
 <section class="panel"><h2>Charge d'entraînement</h2><div id="load"></div>
-<details id="trendbox"><summary>Courbe forme & fatigue</summary><div id="trend"></div></details>
 <details id="notes">
 <summary>Comment la charge est calculée</summary>
 <p>Le <strong>CTL</strong> (charge chronique) est une moyenne pondérée exponentiellement du RSS quotidien, constante de temps 42 jours. Le <strong>ATL</strong> (charge aiguë) utilise la même formule avec 7 jours. La <strong>forme</strong> (TSB) est CTL − ATL : négatif, l'entraînement récent dépasse ta moyenne de long terme. Le <strong>ramp rate</strong> est la variation du CTL sur 7 jours.</p>
 </details></section>
 </div>
+<section class="panel" id="trendbox"><h2>Courbe forme &amp; fatigue</h2><small>Cliquez sur la courbe pour l'agrandir</small><div id="trend"></div></section>
 <section class="panel" id="coachbox"><h2>Forme & suivi</h2><div id="coach"></div>
 <details id="heatmapbox"><summary>Heatmap annuelle du RSS</summary><div id="heatmap"></div></details>
 <details class="panel" id="cpbox"><summary><h2 style="margin:0">Critical Power (Stryd)</h2></summary><small>Historique de la Critical Power calculée par Stryd · pointillé = CP actuelle</small><div id="cpstats"></div><div id="cpchart"></div></details></section>
@@ -319,7 +327,7 @@ function openTrendModal(){
 }
 function renderTrend(){
  const elx=el('trend');if(!elx||!LOAD.length)return;
- buildTrend(elx,760,230,false);
+ buildTrend(elx,1100,320,false);
 }
 // ---------- filtres ----------
 const repSpec=a=>{const n=a.name;if(/sub-?t|^st\b/i.test(n))return'Sub-T';if(/seuil/i.test(n))return'Seuil';const m=n.match(/(\d+)\s*[x×]\s*(\d+)/i);if(!m)return null;const d=+m[2];if(d>=2000)return'2000 m';if(d>=1000)return'1000 m';if(d>=400)return'400 m';if(d>=200)return'200 m';return'Seuil'};
@@ -376,10 +384,13 @@ const TARGETS={'200 m':SEUIL-22,'400 m':SEUIL,'1000 m':SEUIL+9,'2000 m':SEUIL+23
 
 // ---------- chaussures (mise a jour par la tache quotidienne) ----------
 const SHOES=[
- {name:'Brooks',km:245.6,n:31,first:'2026-11-17',last:'2026-12-28',ret:false},
- {name:'Adidas',km:243,n:27,first:'2026-09-01',last:'2026-12-03',ret:false},
- {name:'KD900',km:2793.9,n:296,first:'2025-09-28',last:'2026-11-09',ret:true},
- {name:'Escalante Rouge',km:773.7,n:79,first:'2025-05-06',last:'2025-09-27',ret:true},
+ {id:'5495754012393472',name:'Brooks',km:808.9,rec:259.9,add:549.0,n:32,first:'2026-11-17',last:'2026-12-29',ret:false,limit:800.0},
+ {id:'4682250409902080',name:'Adidas',km:521.0,rec:243.0,add:278.0,n:27,first:'2026-09-01',last:'2026-12-03',ret:false,limit:800.0},
+ {id:'5662862859468800',name:'KD900',km:2793.9,rec:2793.9,add:0.0,n:296,first:'2025-09-28',last:'2026-11-09',ret:true,limit:1000.0},
+ {id:'6138199661510656',name:'Escalante Rouge',km:1358.1,rec:1344.1,add:14.0,n:142,first:'2024-06-23',last:'2025-09-27',ret:true,limit:1100.0},
+ {id:'6673623315152896',name:'Altra Escalante 2022',km:1740.7,rec:1740.7,add:0.0,n:251,first:'2022-02-19',last:'2024-06-22',ret:true,limit:1100.0},
+ {id:'6510557716480000',name:'202001',km:1635.2,rec:1635.2,add:0.0,n:136,first:'2020-05-15',last:'2021-03-12',ret:true,limit:1100.0},
+ {id:'5003223406936064',name:'Trail',km:0.0,rec:0.0,add:0.0,n:0,first:null,last:null,ret:true,limit:1100.0},
 ];
 const ef=a=>(a.pw&&a.hr>0)?a.pw/a.hr:null;
 const EIM_STD={'200 m':15,'400 m':10,'1000 m':6,'2000 m':4};
@@ -609,11 +620,11 @@ function render(){
 
 renderTrend();
 // panneuels replies : etat memorise
-const PANELS=['trendbox','notes','eim-table','progress-box','heatmapbox','cpbox'];
+const PANELS=['notes','eim-table','progress-box','heatmapbox','cpbox'];
 try{for(const id of JSON.parse(localStorage.getItem('tl-open')||'[]'))if(PANELS.includes(id)&&el(id))el(id).open=true}catch{}
 document.body.addEventListener('toggle',e=>{if(PANELS.includes(e.target.id))try{localStorage.setItem('tl-open',JSON.stringify(PANELS.filter(id=>el(id)&&el(id).open)))}catch{}},true);
 // mode kiosque : #kiosk n'affiche que la courbe forme & fatigue
-if(/kiosk/.test(location.hash)){document.body.classList.add('kiosk');const tb=el('trendbox');if(tb)tb.open=true;document.title='Training log · kiosque'}
+if(/kiosk/.test(location.hash)){document.body.classList.add('kiosk');document.title='Training log · kiosque'}
 if(/kiosk=cp/.test(location.hash)){document.body.classList.remove('kiosk');document.body.classList.add('kiosk-cp');const cb=el('cpbox');if(cb)cb.open=true;document.title='Training log · kiosque CP'}
 if(/kiosk=hm/.test(location.hash)){document.body.classList.remove('kiosk');document.body.classList.add('kiosk-hm');const hb=el('heatmapbox');if(hb)hb.open=true;document.title='Training log · kiosque heatmap'}
 // retour en haut de page
@@ -747,7 +758,8 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
  for(const a of DATA)if(a.reps?.length&&inR(a)){const k=repSpec(a);if(k&&EIM_STD[k])conf.push(a.reps.length/EIM_STD[k])}
  const confPct=conf.length?sum(conf,x=>x)/conf.length*100:null;
  // chaussures
- const shoeCur=SHOES.filter(s=>!s.ret).sort((a,b)=>b.last.localeCompare(a.last));
+ const shoePct=s=>s.limit?s.km/s.limit*100:0;
+ const shoeCur=SHOES.filter(s=>!s.ret||s.n>0).sort((a,b)=>Number(a.ret)-Number(b.ret)||(a.ret?(b.last||'').localeCompare(a.last||''):shoePct(b)-shoePct(a)));
  const lrs=DATA.filter(isLongRun).map(a=>a.d).sort().at(-1);
  const lrOld=lrs&&add(lrs,10)<end;
  box.innerHTML=
@@ -773,8 +785,9 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   (vdot?'<p><small>VO2max estimé (Daniels simplifié, '+date(race.d)+' '+esc(race.name)+') : <b>'+vdot.toFixed(1)+'</b></small></p>':'')+
   (bestEff?'<p><small>Meilleure allure ≥ 3 min : <b>'+pace(bestEff.pace)+'/km</b> ('+Math.round(bestEff.m)+' m le '+date(bestEff.d)+')</small></p>':'')+
   ''+(efDrop?'<p class="suggest"><b>⚠ EF en baisse</b> ('+ef7.toFixed(2)+' vs '+ (sum(efPrev,x=>x)/efPrev.length).toFixed(2)+' W/bpm sur les 4 semaines d\'avant) : économie de course dégradée, possible fatigue accumulée.</p>':'')+
-  '<h3 style="margin:12px 0 4px">Chaussures (période Stryd, non retirées en premier)</h3>'+
-  shoeCur.map(s=>'<div class="line loadrow'+(!s.ret&&s.km>700?' warn':'')+'"><span>'+esc(s.name)+' · '+s.n+' séances · dernière le '+date(s.last)+'</span><b>'+s.km.toFixed(0)+' km'+(s.km>700?' ⚠':'')+'</b></div>').join('')+
+  '<h3 style="margin:12px 0 4px">Chaussures (historique complet Stryd + km manuels)</h3>'+
+  '<small>Jauge basée sur la limite d’usure Stryd · alerte à partir de 80 %</small>'+
+  shoeCur.map(s=>{const pct=Math.round(shoePct(s));const warn=!s.ret&&s.limit&&pct>=80;const rest=s.limit?Math.round((s.limit-s.km)*10)/10:0;return '<div class="loadrow'+(warn?' warn':'')+(s.ret?' ret':'')+'"><div class="line"><span>'+esc(s.name)+(s.ret?' · retirée':'')+' · '+s.n+' séances'+(s.first?' · du '+date(s.first)+' au '+date(s.last):'')+'</span><b>'+s.km.toFixed(1)+' km'+(s.limit?' / '+s.limit.toFixed(0)+' km':'')+'</b></div>'+(s.limit?'<div class="shoebar"><i style="width:'+Math.min(100,pct)+'%"></i></div>':'')+'<small>'+(s.ret?'Retirée':!s.limit?'Limite non définie':pct>=100?'Limite atteinte · à remplacer':pct>=80?'Fin de vie proche':'En service')+(s.limit?' · '+pct+' % · '+(rest>=0?rest.toFixed(1)+' km restants':Math.abs(rest).toFixed(1)+' km au-delà de la limite'):'')+(s.add?' · dont '+s.add.toFixed(1)+' km saisis manuellement':'')+'</small></div>'}).join('')+
   '<h3 style="margin:12px 0 4px">Équilibre des familles ('+(rng?rng.label:'4 dernières semaines')+', min de travail)</h3>'+
   Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+(cnt[k]?Math.round(cnt[k])+' min':'—')+'</b></div>').join('')+
   '<h3 style="margin:12px 0 4px">ΔFC pic → fin de récupération (moyenne hebdo, 8 dernières semaines)</h3>'+
@@ -915,13 +928,13 @@ render();
 </script>
 
 <script>
-/* Onglets de navigation (refonte 2026-12-30, v2 : seances repliees dans Semaine) */
+/* Onglets de navigation (v6 : seances ouvertes et courbe pleine largeur dans Semaine) */
 (function(){
 var main=document.querySelector('main');if(!main)return;
 var cb=document.getElementById('coachbox');
 if(cb){var ref=cb;['heatmapbox','cpbox'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode===cb){main.insertBefore(n,ref.nextSibling);ref=n;}});}
-// Bloc seances : panneau replie dans l'onglet Semaine (recherche + filtres + liste)
-var box=document.createElement('details');box.id='sessionsbox';
+// Bloc seances : ouvert par defaut dans l'onglet Semaine (recherche + filtres + liste)
+var box=document.createElement('details');box.id='sessionsbox';box.open=true;
 var summary=document.createElement('summary');
 summary.appendChild(document.createTextNode('Séances '));
 var scope=document.getElementById('scope');
@@ -932,12 +945,13 @@ for(var i=0;i<h2s.length;i++){if(h2s[i].textContent.trim()==='Séances'&&h2s[i].
 ['q','filters','sessions','status'].forEach(function(id){var n=document.getElementById(id);if(n)box.appendChild(n);});
 if(h2){if(h2.remove)h2.remove();else if(h2.parentNode)h2.parentNode.removeChild(h2);}
 var pair=main.querySelector('.pair');
-if(pair&&pair.parentNode===main)main.insertBefore(box,pair.nextSibling);else main.appendChild(box);
+var anchor=document.getElementById('trendbox')||pair;
+if(anchor&&anchor.parentNode===main)main.insertBefore(box,anchor.nextSibling);else main.appendChild(box);
 // Ouverture automatique du panneau quand on interagit avec la liste
 var q=document.getElementById('q');if(q)q.addEventListener('input',function(){box.open=true;});
 var filters=document.getElementById('filters');if(filters)filters.addEventListener('click',function(){box.open=true;});
 var chart=document.getElementById('chart');if(chart)chart.addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.week)box.open=true;});
-var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair','#sessionsbox']},
+var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair','#trendbox','#sessionsbox']},
 {id:'coach',label:'Coach',sel:['#coachbox','#eim-table','#progress-box']},
 {id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']}];
 var nav=document.createElement('nav');nav.id='tabs';nav.setAttribute('aria-label','Sections');
