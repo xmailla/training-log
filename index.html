@@ -173,6 +173,20 @@ body.dark .shoebar{background:#223229}
 #settings{background:transparent;border:0;border-radius:0}
 #settings>summary{color:#fff}
 #settings>summary:hover{background:rgba(255,255,255,.12)}
+
+/* v7 : les cinq metriques tiennent sur une seule rangee */
+.metrics{display:flex;flex-wrap:nowrap;gap:8px;margin:0}
+.metrics>div{flex:1 1 0;min-width:0;padding:8px 6px}
+.metrics b{font-size:clamp(15px,1.7vw,20px);line-height:1.2;white-space:nowrap}
+.metrics>div:nth-child(3) b{font-size:clamp(12px,1.35vw,16px)}
+.metrics small{display:block;font-size:11px;line-height:1.25;margin-top:2px}
+@media(max-width:650px){
+.metrics{gap:4px}
+.metrics>div{padding:6px 3px}
+.metrics b{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.metrics>div:nth-child(3) b{font-size:11px}
+.metrics small{font-size:9px}
+}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
