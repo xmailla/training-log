@@ -295,14 +295,14 @@ body.dark #gel-tab .jump{background:#3c6b4c}
 <details class="panel" id="cpbox"><summary><h2 style="margin:0">Critical Power (Stryd)</h2></summary><small>Historique de la Critical Power calculée par Stryd · pointillé = CP actuelle</small><div id="cpstats"></div><div id="cpchart"></div></details></section>
 <details class="panel eimnotes" id="eim-table"><summary><h2 style="margin:0">Séances EIM type</h2></summary><small>Easy Interval Method (Klaas Lok) · calibré sur la dernière perf de référence (10 km le 29/03/26 en 45:17, soit 4:32/km), FC seuil 153 bpm · règle d'or : mieux vaut 10 s/km trop lent qu'une seconde trop vite</small>
 <table>
-<tr><th>Séance</th><th>Volume standard</th><th>Allure cible</th><th>FC cible</th><th>Récupération</th></tr>
-<tr><th scope="row">200 m</th><td>15 × 200</td><td>allure 1500-3000 m (≈ 4:00-4:10/km)</td><td>— (courte)</td><td>200 m marche/trot</td></tr>
-<tr><th scope="row">400 m</th><td>10 × 400</td><td>allure 10 km (≈ 4:32/km)</td><td>≈ 90-95 % FC seuil (138-146)</td><td>400 m marche/trot</td></tr>
-<tr><th scope="row">1000 m</th><td>6 × 1000</td><td>zone 3, juste sous le seuil (≈ 4:37-4:45/km)</td><td>92-95 % FC seuil (141-145)</td><td>800 m marche/trot</td></tr>
-<tr><th scope="row">2000 m</th><td>4 × 2000</td><td>zone 2 haute (≈ 4:50-5:05/km)</td><td>88-90 % FC seuil (135-138)</td><td>800-1000 m marche/trot</td></tr>
-<tr><th scope="row">Séance facile</th><td>6 × 400 ou 4 × 1000</td><td>aérobie léger, remplace le footing de récupération</td><td>nettement sous le seuil</td><td>généreuse, marche/trot</td></tr>
+<tr><th>Séance</th><th>Volume / effort estimé</th><th>Allure cible</th><th>FC cible</th><th>Récupération</th></tr>
+<tr><th scope="row">200 m</th><td>15 × 200<br><small id="effort-200">—</small></td><td>allure 1500-3000 m (≈ 4:00-4:10/km)</td><td>— (courte)</td><td>200 m marche/trot</td></tr>
+<tr><th scope="row">400 m</th><td>10 × 400<br><small id="effort-400">—</small></td><td>allure 10 km (≈ 4:32/km)</td><td>≈ 90-95 % FC seuil (138-146)</td><td>400 m marche/trot</td></tr>
+<tr><th scope="row">1000 m</th><td>6 × 1000<br><small id="effort-1000">—</small></td><td>zone 3, juste sous le seuil (≈ 4:37-4:45/km)</td><td>92-95 % FC seuil (141-145)</td><td>800 m marche/trot</td></tr>
+<tr><th scope="row">2000 m</th><td>4 × 2000<br><small id="effort-2000">—</small></td><td>zone 2 haute (≈ 4:50-5:05/km)</td><td>88-90 % FC seuil (135-138)</td><td>800-1000 m marche/trot</td></tr>
+<tr><th scope="row">Séance facile</th><td>6 × 400 ou 4 × 1000<br><small id="effort-facile">—</small></td><td>aérobie léger, remplace le footing de récupération</td><td>nettement sous le seuil</td><td>généreuse, marche/trot</td></tr>
 </table>
-<small>Marche courte (10-30 s) avant/après chaque intervalle · max 1 séance anaérobie ou course par semaine · strides 3-5 × 100 m avant/après séance · allures recalées automatiquement sur la dernière course enregistrée dans RACES (45:17 au 10 km le 29/03/26)</small>
+<small>Durées estimées = distance × allure cible, hors échauffement, récupérations et retour au calme.<br>Marche courte (10-30 s) avant/après chaque intervalle · max 1 séance anaérobie ou course par semaine · strides 3-5 × 100 m avant/après séance · allures recalées automatiquement sur la dernière course enregistrée dans RACES (45:17 au 10 km le 29/03/26)</small>
 </details>
 <details class="panel" id="progress-box"><summary><h2 style="margin:0">Progression des fractionnés</h2></summary><small>Un point = une séance (allure moyenne des work reps, plus haut = plus rapide) · cliquer un point pour comparer deux séances</small><div id="progress"></div><div id="compare"></div></details>
 <h2>Séances</h2>
@@ -1013,9 +1013,23 @@ function familyLast(){
  for(const a of DATA)if(a.reps?.length){const k=repSpec(a);if(k&&TARGETS[k]&&!(k in last))last[k]=a.d}
  return last;
 }
+function eimEffort(metres,reps,key){
+ const target=TARGETS[key];if(!target)return '—';
+ const seconds=metres/1000*target;
+ return '≈ '+clock(seconds)+'/rep · '+clock(seconds*reps)+' total';
+}
+function renderEimEfforts(){
+ const set=(id,value)=>{const node=el(id);if(node)node.innerHTML=value};
+ set('effort-200',eimEffort(200,15,'200 m'));
+ set('effort-400',eimEffort(400,10,'400 m'));
+ set('effort-1000',eimEffort(1000,6,'1000 m'));
+ set('effort-2000',eimEffort(2000,4,'2000 m'));
+ set('effort-facile','6×400 : '+eimEffort(400,6,'400 m')+'<br>4×1000 : '+eimEffort(1000,4,'1000 m'));
+}
 function renderCoach(rng){
  const box=el('coach');if(!box)return;
  rng=rng||null;
+ renderEimEfforts();
  const days=[...new Set(DATA.filter(a=>a.type==='Run').map(a=>a.d))].sort();
  // streaks
  let cur=days.length?1:0;
