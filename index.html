@@ -130,9 +130,31 @@ body.kiosk-cp #cpbox,body.kiosk-hm #heatmapbox{display:block!important}
 body.kiosk header,body.kiosk .weeknav,body.kiosk #overview,body.kiosk .pair>section:first-of-type,body.kiosk #load,body.kiosk #notes,body.kiosk #coachbox,body.kiosk #eim-table,body.kiosk #progress-box,body.kiosk #cpbox,body.kiosk main>h2,body.kiosk #q,body.kiosk #filters,body.kiosk #scope,body.kiosk #sessions,body.kiosk #status,body.kiosk footer{display:none!important}
 body.kiosk main{max-width:100%;padding:10px}
 @media(max-width:650px){.inside{overflow-x:auto;-webkit-overflow-scrolling:touch}.reptable,.item table{min-width:440px}.metrics{grid-template-columns:1fr 1fr}}
+
+/* === Refonte presentation 2026-12-30 : onglets, menu Reglages, hierarchisation === */
+h1{font-size:clamp(30px,4.5vw,44px);margin:16px 0 10px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 18px;border-bottom:1px solid #d5dbd0;padding-bottom:12px}
+#tabs button{background:none;border:1px solid transparent;color:#506656;font-weight:600;font-size:15px;padding:8px 16px;border-radius:9px}
+#tabs button:hover{background:#e8eddf}
+#tabs button.on{background:#234e35;color:#fff}
+body.dark #tabs{border-color:#33463a}
+body.dark #tabs button{color:#93a798}
+body.dark #tabs button:hover{background:#223229}
+body.dark #tabs button.on{background:#3c6b4c;color:#fff}
+@media screen{main>[data-tab]:not(.on){display:none}}
+@media print{#tabs{display:none!important}}
+body.kiosk #tabs,body.kiosk-cp #tabs,body.kiosk-hm #tabs{display:none!important}
+body.kiosk .pair{display:grid!important}
+#settings{position:relative}
+#settings>summary{list-style:none;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:6px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+#settings>summary::-webkit-details-marker{display:none}
+#settings>summary:after,#settings[open]>summary:after{content:'\2699';font-size:14px}
+.setmenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;color:#234431;border:1px solid #d5dbd0;border-radius:10px;padding:14px;display:grid;gap:12px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.18);min-width:230px}
+.setmenu label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.setmenu .row{display:flex;gap:8px}
+body.dark .setmenu{background:#1a2820;color:#d8e4da;border-color:#33463a}
 </style>
-<header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><button id="dkmode" title="Mode sombre">◐</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑</button>
-<label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label></div></header>
+<header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
 <div class="line"><h1>Training log</h1><small id="updated"></small></div>
 <div class="weeknav"><span id="vmodes"><button data-vm="week">Semaine</button><button data-vm="month">Mois</button><button data-vm="year">Année</button></span><button id="wprev" title="Période précédente">◀</button><select id="week" aria-label="Semaine"></select><button id="wnext" title="Période suivante">▶</button><button id="wtoday" class="wide" title="Revenir à la période en cours">Aujourd'hui</button></div>
@@ -879,5 +901,36 @@ el('csv').onclick=()=>{
 };
 render();
 
+</script>
+
+<script>
+/* Onglets de navigation (refonte 2026-12-30) */
+(function(){
+var main=document.querySelector('main');if(!main)return;
+var cb=document.getElementById('coachbox');
+if(cb){var ref=cb;['heatmapbox','cpbox'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode===cb){main.insertBefore(n,ref.nextSibling);ref=n;}});}
+var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair']},
+{id:'coach',label:'Coach',sel:['#coachbox','#eim-table','#progress-box']},
+{id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']},
+{id:'hist',label:'Historique',sel:['#q','#filters','#scope','#sessions','#status']}];
+var h2s=main.querySelectorAll('h2');
+for(var i=0;i<h2s.length;i++){if(h2s[i].textContent.trim()==='Séances'&&h2s[i].parentNode===main)tabs[3].sel.push(h2s[i]);}
+var nav=document.createElement('nav');nav.id='tabs';nav.setAttribute('aria-label','Sections');
+var cur='week';try{cur=localStorage.getItem('tl-tab')||'week'}catch(e){}
+if(!tabs.some(function(t){return t.id===cur}))cur='week';
+function paint(){tabs.forEach(function(t){var on=t.id===cur;t.nodes.forEach(function(n){n.classList.toggle('on',on)});t.btn.classList.toggle('on',on);});}
+tabs.forEach(function(t){
+t.nodes=t.sel.map(function(s){return typeof s==='string'?document.querySelector(s):s}).filter(Boolean);
+t.nodes.forEach(function(n){n.setAttribute('data-tab',t.id)});
+var b=document.createElement('button');b.textContent=t.label;b.setAttribute('data-tab',t.id);
+b.onclick=function(){cur=t.id;try{localStorage.setItem('tl-tab',cur)}catch(e){}paint();};
+t.btn=b;nav.appendChild(b);
+});
+paint();
+var wn=main.querySelector('.weeknav');
+if(wn&&wn.parentNode===main)main.insertBefore(nav,wn.nextSibling);else main.insertBefore(nav,main.firstChild);
+var st=document.getElementById('settings');
+if(st)document.addEventListener('click',function(e){if(st.open&&!st.contains(e.target))st.open=false;});
+})();
 </script>
 </html>
