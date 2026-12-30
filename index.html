@@ -189,6 +189,92 @@ body.dark .shoebar{background:#223229}
 }
 .sgwrap{margin:10px 0 6px;overflow-x:auto;color:#506656}.sg{display:block;width:100%;min-width:520px;height:auto}.sgnote{display:block;margin-top:3px}body.dark .sgwrap{color:#93a798}
 .eimsummary{font-size:13px;margin:7px 0;color:#506656}.autocmp{margin:5px 0 7px}.eimweek{margin:12px 0;padding:10px;border:1px solid #d5dbd0;border-radius:9px;background:#fff}.eimdays{display:grid;grid-template-columns:repeat(7,minmax(74px,1fr));gap:4px;overflow-x:auto;margin:7px 0}.eimday{min-width:74px;padding:5px;border:1px solid #d5dbd0;border-radius:6px;font-size:11px}.eimday span{display:block;min-height:30px;font-weight:600}.eimday small{display:block}.eimday.ok{border-color:#7a985d;background:#eef4e7}.eimday.miss{border-color:#c05a1e;background:#fff3eb}.eimday.repos{opacity:.55}.eimbrief{display:block;margin-top:5px}.eimnote{display:block;margin-top:5px;color:#506656}body.dark .eimweek{background:#1a2820;border-color:#33463a}body.dark .eimsummary{color:#93a968}body.dark .eimday.ok{background:#243428}body.dark .eimday.miss{background:#382820}body.dark .eimnote{color:#93a968}.sglazy{min-height:30px}.sgcursor{pointer-events:none}
+
+/* v10 : styles scopes du calculateur de gel */
+#gel-tab{color-scheme:light;--ink:#20352a;--green:#193c2c;--link:#275c3b;--muted:#506656;--line:#d5dbd0;--light:#e8eddf;--paper:#f6f5ef}
+#gel-tab *{box-sizing:border-box}
+#gel-tab [hidden]{display:none!important}
+#gel-tab{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+#gel-tab header{background:var(--green);color:#fff}
+#gel-tab .header-inner,#gel-tab .wrap{max-width:1100px;margin:auto;padding-inline:clamp(16px,4vw,42px)}
+#gel-tab .header-inner{min-height:64px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#gel-tab a{color:var(--link);font-weight:650}
+#gel-tab header a{color:#fff;text-decoration:none}
+#gel-tab .brand{font-weight:850;font-size:22px;letter-spacing:-1px}
+#gel-tab .brand i{color:#c7ed8e}
+#gel-tab .channel{font-size:14px;padding:12px 0 12px 12px}
+#gel-tab .channel:hover,#gel-tab .back:hover{text-decoration:underline}
+#gel-tab .wrap{padding-block:clamp(24px,5vw,60px) 48px}
+#gel-tab h1,#gel-tab h2,#gel-tab p{margin:0}
+#gel-tab h1{font-size:clamp(38px,6.2vw,68px);letter-spacing:-.065em;line-height:1.02}
+#gel-tab h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.045em;line-height:1.15}
+#gel-tab .intro{color:var(--muted);max-width:57ch;margin:16px 0 24px}
+#gel-tab .cards,#gel-tab .calculator{display:grid;gap:12px;align-items:start}
+#gel-tab .card,#gel-tab .panel{border:1px solid var(--line);background:#fff;border-radius:11px;padding:clamp(16px,3vw,26px);min-width:0}
+#gel-tab .card{display:grid;grid-template-rows:auto 1fr auto;align-self:stretch;min-height:155px;text-decoration:none;color:var(--ink)}
+#gel-tab .card.primary{background:#e7efd9;border-color:#bccda9}
+#gel-tab .card:hover{border-color:#56813d}
+#gel-tab .card p{font-weight:400;color:var(--muted);margin:8px 0 14px}
+#gel-tab .card>span{color:var(--link)}
+#gel-tab .back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 8px;text-decoration:none}
+#gel-tab form h2,#gel-tab section h2{margin-bottom:14px}
+#gel-tab fieldset{border:0;padding:0;margin:0;min-width:0}
+#gel-tab label,#gel-tab legend{font-size:15px;font-weight:650}
+#gel-tab label{display:block;margin:9px 0}
+#gel-tab legend{padding:0;margin-top:12px}
+#gel-tab input,#gel-tab select,#gel-tab button{font:inherit;color:var(--ink);background:#fff;border:1px solid #aab8a9;border-radius:7px;min-height:44px}
+#gel-tab input,#gel-tab select{display:block;width:100%;padding:8px 10px}
+#gel-tab input{margin-top:4px}
+#gel-tab button{cursor:pointer;font-size:14px;font-weight:650;padding:6px 12px}
+#gel-tab :focus-visible{outline:3px solid #56813d;outline-offset:3px}
+#gel-tab .duration-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#gel-tab .field-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#gel-tab .hint{font-size:14px;color:var(--muted);margin:8px 0}
+#gel-tab details{border-top:1px solid var(--line);margin-top:12px}
+#gel-tab summary{cursor:pointer;font-weight:650;padding:10px 0;min-height:44px}
+#gel-tab .actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+#gel-tab .jump{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;background:var(--green);color:white;border-radius:7px;text-decoration:none;font-size:14px}
+#gel-tab .totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#gel-tab .totals div{padding:10px;background:var(--light);border-radius:8px}
+#gel-tab .totals div>span{display:block;font-size:13px;color:var(--muted)}
+#gel-tab .totals strong{display:block;font-size:clamp(20px,4vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#gel-tab table{width:100%;border-collapse:collapse;font-size:15px}
+#gel-tab th,#gel-tab td{padding:7px 0;border-bottom:1px solid #e3e7de;text-align:left}
+#gel-tab tbody th{font-weight:500}
+#gel-tab th:last-child,#gel-tab td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:8px}
+#gel-tab td{overflow-wrap:anywhere}
+#gel-tab .flasks,#gel-tab .notice{margin-top:8px;font-size:14px}
+#gel-tab .notice{color:#842e19}
+#gel-tab .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:720px){#gel-tab .cards,#gel-tab .calculator{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+#gel-tab .gel-guide{margin-top:12px}
+#gel-tab .gel-guide ol,#gel-tab .gel-guide ul{padding-left:1.5em;margin:10px 0}
+#gel-tab .gel-guide li+li{margin-top:7px}
+#gel-tab [data-mode="time"] label[for]{margin-bottom:4px}
+#gel-tab .site-footer{max-width:1100px;margin:auto;padding:0 clamp(16px,4vw,42px) 24px;font-size:13px}
+#gel-tab .support-prompt{color:var(--muted)}
+#gel-tab .site-footer a{white-space:nowrap}
+
+@media(min-width:920px){#gel-tab .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Adaptations au training log : neutraliser les styles globaux de details et de panneaux. */
+#gel-tab{margin:16px 0}
+#gel-tab>h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px}
+#gel-tab .panel{margin:0}
+#gel-tab details{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;margin-top:12px}
+#gel-tab summary{display:block;list-style:initial}
+#gel-tab summary::-webkit-details-marker{display:initial}
+#gel-tab summary:after,#gel-tab details[open]>summary:after{content:none}
+#gel-tab .gel-guide{margin-top:16px}
+body.dark #gel-tab{color-scheme:dark;--ink:#d8e4da;--link:#9bc7a5;--muted:#93a798;--line:#33463a;--light:#1c2a22;--paper:#15201a}
+body.dark #gel-tab .panel,body.dark #gel-tab .card{background:#1a2820;border-color:#33463a}
+body.dark #gel-tab .card.primary{background:#243428;border-color:#4a6350}
+body.dark #gel-tab input,body.dark #gel-tab select,body.dark #gel-tab button{background:#223229;color:#d8e4da;border-color:#3a4f42}
+body.dark #gel-tab .totals div{background:#1c2a22}
+body.dark #gel-tab .notice{color:#e09a6b}
+body.dark #gel-tab .jump{background:#3c6b4c}
+@media print{#gel-tab{display:none!important}}
+
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
@@ -225,6 +311,118 @@ body.dark .shoebar{background:#223229}
 <div id="scope"></div>
 <div id="sessions"></div>
 <p id="status" role="status"></p>
+
+<!-- v10 : calculateur de gel maison, onglet Gels -->
+<section id="gel-tab" aria-labelledby="gel-title">
+    <h2 id="gel-title">Calculateur de gel maison</h2>
+    <p class="intro">Planifiez vos gels pour une sortie ou ajustez les quantités d’une fournée. Choisissez votre point de départ, puis pesez les ingrédients selon votre recette.</p>
+    <div class="calculator">
+      <form id="batch" class="panel" aria-labelledby="batch-heading">
+        <h2 id="batch-heading">Votre fournée</h2>
+        <label for="gel-mode">Calculer selon</label>
+        <select id="gel-mode" name="mode">
+          <option value="time">Planifier selon la durée de sortie</option>
+          <option value="volume">Ajuster selon le volume</option>
+          <option value="carbs">Ajuster selon les glucides</option>
+        </select>
+        <fieldset data-mode="time">
+          <legend>Durée de la sortie</legend>
+          <div class="duration-fields">
+            <div><label for="hours">Heures</label><select id="hours" name="hours" required></select></div>
+            <div><label for="minutes">Minutes</label><select id="minutes" name="minutes" required></select></div>
+            <div><label for="seconds">Secondes</label><select id="seconds" name="seconds" required></select></div>
+          </div>
+          <label hidden>Heures personnalisées<input type="number" name="customHours" min="0" step="1" value="2" inputmode="numeric" disabled required></label>
+          <div><label for="rate">Glucides par heure (g/h)</label><select id="rate" name="rate" required></select></div>
+          <label hidden>Glucides par heure personnalisés (g/h)<input type="number" name="customRate" min="0" step="any" value="100" inputmode="decimal" disabled required></label>
+        </fieldset>
+        <fieldset data-mode="volume" hidden disabled>
+          <legend class="sr-only">Volume de la fournée</legend>
+          <label>Volume cible de la fournée (mL)<input type="number" name="volume" min="0" step="any" value="150" inputmode="decimal" required></label>
+        </fieldset>
+        <fieldset data-mode="carbs" hidden disabled>
+          <legend class="sr-only">Glucides dans la fournée</legend>
+          <label>Glucides cibles pour toute la fournée (g)<input type="number" name="carbs" min="0" step="any" value="115" inputmode="decimal" required></label>
+        </fieldset>
+        <label for="extra-gel">Gel supplémentaire (%)</label>
+        <select id="extra-gel" name="extraGel" aria-describedby="extra-gel-help" required></select>
+        <label hidden>Pourcentage de gel supplémentaire personnalisé<input type="number" name="customExtraGel" min="0" step="any" value="3" inputmode="decimal" disabled required></label>
+        <p id="extra-gel-help" class="hint">Ajoute une petite quantité pour compenser le gel restant dans le bol ou sur les ustensiles lors du remplissage des gourdes. Réglez-le à 0 % pour obtenir exactement la quantité cible.</p>
+        <details>
+          <summary>Ratio de glucides</summary>
+          <p class="hint">Saisissez les parts de maltodextrine et de fructose. La feuille commence avec un ratio de 1:0,8. Modifier la répartition ne change pas la quantité totale de glucides de la fournée.</p>
+          <div class="field-pair">
+            <label>Parts de maltodextrine<input type="number" name="malto" min="0" step="any" value="1" inputmode="decimal" required></label>
+            <label>Parts de fructose<input type="number" name="fructose" min="0" step="any" value="0.8" inputmode="decimal" required></label>
+          </div>
+        </details>
+        <details id="electrolytes">
+          <summary>Objectifs en électrolytes</summary>
+          <p class="hint">Définissez vos objectifs horaires. Lorsque vous ajustez selon le volume ou les glucides, les quantités d’électrolytes sont calculées à partir de la recette de base.</p>
+          <div class="field-pair">
+            <label>Sodium (mg/h)<input type="number" name="sodium" min="0" step="any" value="400" inputmode="decimal" required></label>
+            <label>Potassium (mg/h)<input type="number" name="potassium" min="0" step="any" value="200" inputmode="decimal" required></label>
+          </div>
+        </details>
+        <div class="actions">
+          <a class="jump" href="#recipe">Voir la recette ↓</a>
+          <button type="reset">Réinitialiser les champs</button>
+        </div>
+        <p id="input-error" class="notice" role="status" hidden></p>
+      </form>
+      <section id="recipe" class="panel" aria-labelledby="recipe-heading" tabindex="-1">
+        <h2 id="recipe-heading">Votre recette</h2>
+        <div id="recipe-results">
+          <div class="totals">
+            <div><span>Volume estimé</span><strong><span id="final-volume"></span> mL</strong></div>
+            <div><span>Glucides totaux</span><strong><span id="final-carbs"></span> g</strong></div>
+          </div>
+          <table>
+            <thead><tr><th scope="col">Ingrédient</th><th scope="col">Quantité</th></tr></thead>
+            <tbody id="ingredients"></tbody>
+          </table>
+          <p class="hint">Pesez chaque ingrédient, y compris l’eau, en grammes.</p>
+        </div>
+        <p id="recipe-empty" class="hint" hidden>Saisissez des quantités valides pour afficher votre recette.</p>
+        <details id="packing">
+          <summary>Vérifier le nombre de gourdes nécessaires</summary>
+          <p class="hint">Saisissez la contenance utile d’une gourde. L’estimation utilise le volume de la fournée avant l’arrondi d’affichage.</p>
+          <label>Contenance utile de la gourde (mL)<input form="batch" type="number" name="flask" min="0" step="any" inputmode="decimal" placeholder="ex. 150"></label>
+          <p id="flasks" class="flasks" role="status" hidden></p>
+        </details>
+      </section>
+    </div>
+    <section class="panel gel-guide" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">Comment préparer le gel</h2>
+      <p class="hint">Les liens vers la balance et les gourdes ci-dessous sont des liens affiliés.</p>
+      <ol>
+        <li><strong>Pesez les ingrédients.</strong> Utilisez les quantités de votre recette ci-dessus. Une <a href="https://link.amazon/B0ePMnLob" target="_blank" rel="sponsored noopener">balance</a> qui affiche des incréments de 0,1 g facilite le pesage des petites quantités.</li>
+        <li><strong>Mélangez avec de l’eau chaude.</strong> Faites bouillir l’eau, pesez la quantité indiquée ci-dessus, puis incorporez-la aux poudres dans un bol résistant à la chaleur jusqu’à obtention d’un mélange homogène.</li>
+        <li><strong>Laissez refroidir et remplissez.</strong> Laissez refroidir le gel, puis transvasez-le dans des <a href="https://link.amazon/B020iiObl" target="_blank" rel="sponsored noopener">gourdes à gel réutilisables</a> propres. Utilisez le volume estimé de la fournée pour vérifier l’espace nécessaire dans vos gourdes.</li>
+      </ol>
+      <p class="hint">Pour un gel plus fluide, essayez d’ajouter un peu d’eau ou de réduire la pectine. L’eau supplémentaire modifie le volume : vérifiez à nouveau la contenance avant de remplir vos gourdes.</p>
+      <details>
+        <summary>Liste de courses</summary>
+        <ul>
+          <li>Maltodextrine et fructose</li>
+          <li>Pectine</li>
+          <li>Poudre de BCAA (facultatif)</li>
+          <li>Citrate de sodium et chlorure de potassium de qualité alimentaire</li>
+          <li>Balance de cuisine précise au 0,1 g et gourdes à gel réutilisables, si nécessaire</li>
+        </ul>
+        <p>En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.</p>
+        <ul>
+          <li><a href="https://link.amazon/B0ePMnLob" target="_blank" rel="sponsored noopener">Mini balances numériques</a></li>
+          <li><a href="https://link.amazon/B020iiObl" target="_blank" rel="sponsored noopener">Gourde souple de 150 mL</a></li>
+          <li><a href="https://amzn.to/488glfA" target="_blank" rel="sponsored noopener">Fructose</a></li>
+          <li><a href="https://amzn.to/3UYAYTZ" target="_blank" rel="sponsored noopener">Pectine</a></li>
+          <li><a href="https://link.amazon/A0cw2s4Ao" target="_blank" rel="sponsored noopener">Citrate de sodium</a></li>
+          <li><a href="https://link.amazon/A0h1mhZ9i" target="_blank" rel="sponsored noopener">Chlorure de potassium</a></li>
+        </ul>
+      </details>
+    </section>
+  
+</section>
 <footer>Version locale · données Stryd · <button id="csv">Exporter CSV</button> · <button id="exportj">Exporter JSON</button> · <button id="backup">Sauvegarde HTML datée</button> · <button id="printb">Imprimer / PDF</button></footer>
 </main>
 <script>
@@ -1058,6 +1256,264 @@ render();
 </script>
 
 <script>
+/* Calculateur de gel maison (v10), portee limitee a l'onglet Gels */
+(() => {
+const raceFuelling = (() => {
+  const key = 'jimmy-runs-race-fuelling';
+  const params = new URLSearchParams(location.search);
+  const duration = value => Number.isSafeInteger(value) && value > 0;
+  const rate = value => Number.isFinite(value) && value > 0;
+  const fields = { duration, rate };
+  let state = {};
+
+  function read() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (saved && typeof saved === 'object') state = saved;
+    } catch { /* Les liens vers les outils transmettent aussi ces valeurs. */ }
+    return state;
+  }
+
+  function save(values) {
+    state = { ...read(), ...values };
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const incoming = {};
+  for (const [name, isValid] of Object.entries(fields)) {
+    const value = Number(params.get(name));
+    if (isValid(value)) incoming[name] = value;
+  }
+  if (Object.keys(incoming).length && save(incoming)) {
+    const url = new URL(location.href);
+    for (const name of Object.keys(incoming)) url.searchParams.delete(name);
+    history.replaceState(history.state, '', url);
+  }
+
+  function link(path, values) {
+    const query = new URLSearchParams();
+    for (const [name, isValid] of Object.entries(fields)) {
+      if (isValid(values[name])) query.set(name, values[name]);
+    }
+    return query.size ? path + '?' + query : path;
+  }
+
+  return { read, save, link, validDuration: duration, validRate: rate };
+})();
+
+const base = {
+  volume: 150,
+  carbs: 115,
+  carbPowder: 66.7 + 53.3,
+  bcaa: 4.8,
+  pectin: 4,
+  sodiumCitrate: 1.78,
+  potassiumChloride: 0.45,
+  water: 80,
+  sodiumFraction: 0.23,
+  potassiumFraction: 0.524
+};
+
+function calculateBatch(input) {
+  const hours = input.hours + input.minutes / 60 + input.seconds / 3600;
+  const byTime = input.mode === 'time';
+  const extraMultiplier = 1 + input.extraGel / 100;
+  const targetScale = byTime
+    ? hours * input.rate / base.carbs
+    : input.mode === 'volume' ? input.volume / base.volume : input.carbs / base.carbs;
+  const scale = targetScale * extraMultiplier;
+  const totalPowder = base.carbPowder * scale;
+  const totalParts = input.malto + input.fructose;
+  return {
+    volume: base.volume * scale,
+    carbs: totalPowder * (base.carbs / base.carbPowder),
+    ingredients: [
+      ['Maltodextrine', totalPowder * (input.malto / totalParts)],
+      ['Fructose', totalPowder * (input.fructose / totalParts)],
+      ['BCAA (facultatif)', base.bcaa * scale],
+      ['Pectine', base.pectin * scale],
+      ['Citrate de sodium', byTime ? (hours * input.sodium * extraMultiplier / 1000) / base.sodiumFraction : base.sodiumCitrate * scale],
+      ['Chlorure de potassium', byTime ? (hours * input.potassium * extraMultiplier / 1000) / base.potassiumFraction : base.potassiumChloride * scale],
+      ['Eau', base.water * scale]
+    ]
+  };
+}
+
+const sheetFormat = digits => new Intl.NumberFormat('fr-FR', {
+  useGrouping: false, minimumFractionDigits: digits, maximumFractionDigits: digits
+});
+const whole = sheetFormat(0);
+const hundredth = sheetFormat(2);
+const form = document.querySelector('#batch');
+const fields = form.elements;
+const results = document.querySelector('#recipe-results');
+const recipeEmpty = document.querySelector('#recipe-empty');
+const inputError = document.querySelector('#input-error');
+const flasks = document.querySelector('#flasks');
+
+function fillPicker(picker, first, last, step, defaultValue, customLabel) {
+  for (let value = first; value <= last; value += step) {
+    picker.add(new Option(value, value, value === defaultValue, value === defaultValue));
+  }
+  if (customLabel) picker.add(new Option(customLabel, 'custom'));
+}
+
+fillPicker(fields.hours, 0, 12, 1, 2, 'Heures personnalisées');
+fillPicker(fields.minutes, 0, 59, 1, 30);
+fillPicker(fields.seconds, 0, 59, 1, 0);
+fillPicker(fields.extraGel, 0, 20, 1, 3, 'Pourcentage personnalisé');
+fillPicker(fields.rate, 30, 150, 5, 100, 'Quantité personnalisée');
+
+function setPicker(picker, customField, value) {
+  const option = Array.from(picker.options).find(option => option.value === String(value));
+  picker.value = option ? option.value : 'custom';
+  if (!option) customField.value = value;
+}
+
+function restoreFuelling() {
+  const { duration, rate } = raceFuelling.read();
+  if (raceFuelling.validDuration(duration)) {
+    setPicker(fields.hours, fields.customHours, Math.floor(duration / 3600));
+    fields.minutes.value = Math.floor(duration / 60) % 60;
+    fields.seconds.value = duration % 60;
+  }
+  if (raceFuelling.validRate(rate)) setPicker(fields.rate, fields.customRate, rate);
+}
+
+function readFuelling() {
+  const hours = fields.hours.value === 'custom' ? fields.customHours.valueAsNumber : Number(fields.hours.value);
+  const duration = Number.isSafeInteger(hours) && hours >= 0
+    ? hours * 3600 + Number(fields.minutes.value) * 60 + Number(fields.seconds.value)
+    : null;
+  const rate = fields.rate.value === 'custom' ? fields.customRate.valueAsNumber : Number(fields.rate.value);
+  return { duration, rate };
+}
+
+function showCustomField(picker, field) {
+  const active = picker.value === 'custom';
+  field.disabled = field.labels[0].hidden = !active;
+}
+
+function validateNumber(field, invalid, allowZero = false) {
+  const value = field.valueAsNumber;
+  const valid = field.validity.valid && Number.isFinite(value) && (allowZero || value > 0);
+  if (!valid) invalid.push(field.labels[0].childNodes[0].textContent.trim());
+  field.setAttribute('aria-invalid', String(!valid));
+  return value;
+}
+
+function readPicker(picker, customField, invalid, allowZero = false) {
+  return picker.value === 'custom'
+    ? validateNumber(customField, invalid, allowZero)
+    : Number(picker.value);
+}
+
+function update() {
+  const mode = fields.mode.value;
+  for (const group of form.querySelectorAll('[data-mode]')) {
+    group.hidden = group.disabled = group.dataset.mode !== mode;
+  }
+  const electrolytes = document.querySelector('#electrolytes');
+  electrolytes.hidden = fields.sodium.disabled = fields.potassium.disabled = mode !== 'time';
+
+  showCustomField(fields.hours, fields.customHours);
+  showCustomField(fields.rate, fields.customRate);
+  showCustomField(fields.extraGel, fields.customExtraGel);
+
+  const input = {mode};
+  const invalid = [];
+  if (mode === 'time') {
+    input.hours = readPicker(fields.hours, fields.customHours, invalid, true);
+    input.minutes = Number(fields.minutes.value);
+    input.seconds = Number(fields.seconds.value);
+    input.rate = readPicker(fields.rate, fields.customRate, invalid);
+  }
+  for (const name of ['volume', 'carbs', 'malto', 'fructose', 'sodium', 'potassium']) {
+    const field = fields[name];
+    if (!field.matches(':disabled')) input[name] = validateNumber(field, invalid);
+  }
+
+  input.extraGel = readPicker(fields.extraGel, fields.customExtraGel, invalid, true);
+
+  const batch = invalid.length ? null : calculateBatch(input);
+  const validBatch = batch !== null && [batch.volume, batch.carbs, ...batch.ingredients.map(([, grams]) => grams)].every(Number.isFinite);
+  results.hidden = !validBatch;
+  recipeEmpty.hidden = validBatch;
+  inputError.hidden = validBatch;
+  inputError.textContent = invalid.length
+    ? 'Vérifiez les champs suivants : ' + invalid.join(', ') + '.'
+    : validBatch ? '' : 'Ces valeurs sont trop élevées pour être calculées. Saisissez une fournée plus petite.';
+
+  const flask = fields.flask;
+  const capacity = flask.valueAsNumber;
+  const invalidCapacity = flask.validity.badInput || (flask.value !== '' && !(capacity > 0 && Number.isFinite(capacity)));
+  flask.setAttribute('aria-invalid', String(invalidCapacity));
+  flasks.hidden = !invalidCapacity && (!validBatch || flask.value === '');
+  if (invalidCapacity) flasks.textContent = 'Saisissez une contenance de gourde supérieure à zéro.';
+  if (!validBatch) return;
+
+  // La feuille arrondit le volume à une décimale, puis affiche des mL entiers.
+  document.querySelector('#final-volume').textContent = whole.format(Math.round(batch.volume * 10) / 10);
+  document.querySelector('#final-carbs').textContent = whole.format(batch.carbs);
+  document.querySelector('#ingredients').replaceChildren(...batch.ingredients.map(([name, grams]) => {
+    const row = document.createElement('tr');
+    const label = document.createElement('th');
+    label.scope = 'row';
+    label.textContent = name;
+    row.append(label);
+    row.insertCell().textContent = hundredth.format(grams) + ' g';
+    return row;
+  }));
+  if (!flasks.hidden && !invalidCapacity) {
+    const ratio = batch.volume / capacity;
+    const nearest = Math.round(ratio);
+    // Évite d’ajouter une gourde lorsque le calcul binaire dépasse légèrement un ajustement exact.
+    const exactFit = Math.abs(ratio - nearest) <= 2 * Number.EPSILON * ratio;
+    const count = exactFit ? nearest : Math.ceil(ratio);
+    flasks.textContent = Number.isSafeInteger(count)
+      ? 'Nombre estimé de gourdes nécessaires : ' + count + '.'
+      : 'La contenance de la gourde est trop faible pour cette fournée.';
+  }
+}
+
+function updateInput(event) {
+  const name = event.target.name;
+  const { duration, rate } = readFuelling();
+  if (['hours', 'customHours', 'minutes', 'seconds'].includes(name)) {
+    raceFuelling.save({ duration: raceFuelling.validDuration(duration) ? duration : null });
+  } else if (['rate', 'customRate'].includes(name)) {
+    raceFuelling.save({ rate: raceFuelling.validRate(rate) ? rate : null });
+  }
+  update();
+}
+
+form.addEventListener('input', event => {
+  if (event.target.type === 'number') updateInput(event);
+});
+form.addEventListener('change', event => {
+  if (event.target.tagName === 'SELECT') updateInput(event);
+});
+fields.flask.addEventListener('input', update);
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('reset', () => requestAnimationFrame(() => {
+  raceFuelling.save(readFuelling());
+  update();
+}));
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  restoreFuelling();
+  update();
+});
+restoreFuelling();
+update();
+
+})();
+
 /* Onglets de navigation (v6 : seances ouvertes et courbe pleine largeur dans Semaine) */
 (function(){
 var main=document.querySelector('main');if(!main)return;
@@ -1083,7 +1539,8 @@ var filters=document.getElementById('filters');if(filters)filters.addEventListen
 var chart=document.getElementById('chart');if(chart)chart.addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.week)box.open=true;});
 var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair','#trendbox','#sessionsbox']},
 {id:'coach',label:'Coach',sel:['#coachbox','#eim-table','#progress-box']},
-{id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']}];
+{id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']},
+{id:'gels',label:'Gels',sel:['#gel-tab']}];
 var nav=document.createElement('nav');nav.id='tabs';nav.setAttribute('aria-label','Sections');
 var cur='week';try{cur=localStorage.getItem('tl-tab')||'week'}catch(e){}
 if(!tabs.some(function(t){return t.id===cur}))cur='week';
