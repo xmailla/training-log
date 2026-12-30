@@ -153,6 +153,13 @@ body.kiosk .pair{display:grid!important}
 .setmenu label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
 .setmenu .row{display:flex;gap:8px}
 body.dark .setmenu{background:#1a2820;color:#d8e4da;border-color:#33463a}
+
+/* v2 : panneau seances replie */
+#sessionsbox{margin:14px 0}
+#sessionsbox>summary{font-weight:600}
+#sessionsbox>summary #scope{margin-left:auto}
+#sessionsbox .inside,#sessionsbox>#q,#sessionsbox>#filters,#sessionsbox>#sessions,#sessionsbox>#status{margin-left:16px;margin-right:16px}
+body.kiosk #sessionsbox,body.kiosk-cp #sessionsbox,body.kiosk-hm #sessionsbox{display:none!important}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
@@ -904,17 +911,31 @@ render();
 </script>
 
 <script>
-/* Onglets de navigation (refonte 2026-12-30) */
+/* Onglets de navigation (refonte 2026-12-30, v2 : seances repliees dans Semaine) */
 (function(){
 var main=document.querySelector('main');if(!main)return;
 var cb=document.getElementById('coachbox');
 if(cb){var ref=cb;['heatmapbox','cpbox'].forEach(function(id){var n=document.getElementById(id);if(n&&n.parentNode===cb){main.insertBefore(n,ref.nextSibling);ref=n;}});}
-var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair']},
+// Bloc seances : panneau replie dans l'onglet Semaine (recherche + filtres + liste)
+var box=document.createElement('details');box.id='sessionsbox';
+var summary=document.createElement('summary');
+summary.appendChild(document.createTextNode('Séances '));
+var scope=document.getElementById('scope');
+if(scope)summary.appendChild(scope);
+box.appendChild(summary);
+var h2=null;var h2s=main.querySelectorAll('h2');
+for(var i=0;i<h2s.length;i++){if(h2s[i].textContent.trim()==='Séances'&&h2s[i].parentNode===main)h2=h2s[i];}
+['q','filters','sessions','status'].forEach(function(id){var n=document.getElementById(id);if(n)box.appendChild(n);});
+if(h2){if(h2.remove)h2.remove();else if(h2.parentNode)h2.parentNode.removeChild(h2);}
+var pair=main.querySelector('.pair');
+if(pair&&pair.parentNode===main)main.insertBefore(box,pair.nextSibling);else main.appendChild(box);
+// Ouverture automatique du panneau quand on interagit avec la liste
+var q=document.getElementById('q');if(q)q.addEventListener('input',function(){box.open=true;});
+var filters=document.getElementById('filters');if(filters)filters.addEventListener('click',function(){box.open=true;});
+var chart=document.getElementById('chart');if(chart)chart.addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.week)box.open=true;});
+var tabs=[{id:'week',label:'Semaine',sel:['#overview','.pair','#sessionsbox']},
 {id:'coach',label:'Coach',sel:['#coachbox','#eim-table','#progress-box']},
-{id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']},
-{id:'hist',label:'Historique',sel:['#q','#filters','#scope','#sessions','#status']}];
-var h2s=main.querySelectorAll('h2');
-for(var i=0;i<h2s.length;i++){if(h2s[i].textContent.trim()==='Séances'&&h2s[i].parentNode===main)tabs[3].sel.push(h2s[i]);}
+{id:'forme',label:'Forme',sel:['#heatmapbox','#cpbox']}];
 var nav=document.createElement('nav');nav.id='tabs';nav.setAttribute('aria-label','Sections');
 var cur='week';try{cur=localStorage.getItem('tl-tab')||'week'}catch(e){}
 if(!tabs.some(function(t){return t.id===cur}))cur='week';
