@@ -408,7 +408,7 @@ const SHOES=[
  {id:'6510557716480000',name:'202001',km:1635.2,rec:1635.2,add:0,n:136,first:'2020-05-15',last:'2021-03-12',ret:true,limit:1100},
  {id:'5003223406936064',name:'Trail',km:0,rec:0,add:0,n:0,first:null,last:null,ret:true,limit:1100},
 ];
-const ef=a=>(!a.tm&&a.pw&&a.hr>0)?a.pw/a.hr:null;
+const ef=a=>(a.pw&&a.hr>0)?a.pw/a.hr:null;
 const EIM_STD={'200 m':15,'400 m':10,'1000 m':6,'2000 m':4};
 let CBMODE=false;try{CBMODE=localStorage.getItem('tl-cb')==='1'}catch{}
 // ---------- predictions de course stryd (mises a jour par la tache quotidienne) ----------
@@ -549,11 +549,13 @@ const sessionMetrics=a=>{
  return '<p class="eimsummary" title="Dispersion = écart entre les reps les plus rapides et les plus lentes. Une dérive positive signifie une seconde moitié plus lente.">'+bits.join(' · ')+'</p>';
 };
 function autoComparison(a){
- if(a.tm||!a.reps?.length)return '';
+ if(!a.reps?.length)return '';
  const k=repSpec(a)||a.name;
- const b=DATA.filter(x=>!x.tm&&x.d<a.d&&x.reps?.length===a.reps.length&&(repSpec(x)||x.name)===k).sort((x,y)=>y.d.localeCompare(x.d))[0];
+ const candidates=DATA.filter(x=>x.d<a.d&&x.reps?.length===a.reps.length&&(repSpec(x)||x.name)===k);
+ const b=candidates.filter(x=>!!x.tm===!!a.tm).sort((x,y)=>y.d.localeCompare(x.d))[0]||candidates.sort((x,y)=>y.d.localeCompare(x.d))[0];
  if(!b)return '';
- return '<p class="autocmp"><small>Vs '+date(b.d)+' : '+pace(repMean(a))+' vs '+pace(repMean(b))+' ('+fmtInt(repMean(a)-repMean(b))+' s/km) · dispersion '+repSpread(a)+' vs '+repSpread(b)+' s/km</small></p>';
+ const surface=!!a.tm===!!b.tm?(a.tm?'tapis':'extérieur'):'surfaces différentes';
+ return '<p class="autocmp"><small>Vs '+date(b.d)+' · '+surface+' : '+pace(repMean(a))+' vs '+pace(repMean(b))+' ('+fmtInt(repMean(a)-repMean(b))+' s/km) · dispersion '+repSpread(a)+' vs '+repSpread(b)+' s/km</small></p>';
 }
 const avgRss=()=>sum(DATA,a=>a.rss||0)/(DATA.length||1);
 let repSort={};
@@ -637,7 +639,7 @@ function sessionGraphSvg(a){
  [0,.5,1].forEach((f,i)=>{const v=t0+(t1-t0)*f;s+='<text x="'+x(v).toFixed(1)+'" y="'+(H-5)+'" font-size="9" text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" fill="currentColor">'+clock(Math.round(v))+'</text>'});
  s+='</g><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-14)+'" fill="transparent"/>';
  s+='<g class="sgcursor" visibility="hidden" pointer-events="none"><line y1="'+T+'" y2="'+(H-16)+'" stroke="currentColor" stroke-opacity=".55" stroke-width="1"/><text y="'+(H-5)+'" font-size="10" text-anchor="middle" fill="currentColor"></text></g>';
- return s+'</svg><small class="sgnote">Survoler pour lire les trois métriques · échelles indépendantes · allure inversée'+(a.tm?' · flux brut tapis, exclu des comparaisons':'')+'</small></div>';
+ return s+'</svg><small class="sgnote">Survoler pour lire les trois métriques · échelles indépendantes · allure inversée'+(a.tm?' · flux brut tapis · comparaisons par surface':'')+'</small></div>';
 }
 function sessionGraph(a){return a.gr?.length?'<div class="sgwrap sglazy" data-graph="'+esc(a.d+'|'+a.name)+'"><small>Graphique chargé à l’ouverture</small></div>':''}
 function wireSessionGraph(wrap,a){
@@ -680,8 +682,8 @@ function nsmWeek(w){
   const meta=acts.length?(sum(runs0,a=>a.km)||0).toFixed(1)+' km'+(acts.some(a=>a.tm)?' · TP':'')+(acts.find(a=>a.rpe)?' · RPE '+acts.find(a=>a.rpe).rpe:''):'—';
   return '<div class="nsmday '+cls+'" title="'+esc(name)+'"><small>'+lab+' '+d.slice(8)+'</small><span>'+esc(short)+'</span><small>'+meta+'</small></div>';
  }).join('');
- const outKm=sum(runs.filter(a=>!a.tm),a=>a.km),eim=runs.filter(a=>a.reps?.length).length,noHr=runs.filter(a=>!a.hr).length;
- return '<section class="nsm" aria-label="Repères NSM de la semaine"><div class="line"><b>NSM · '+active+'/7 jours</b><small>objectif 6-7 · '+hard.length+' séance(s) dure(s) repérée(s)</small></div><div class="nsmdays">'+days+'</div><small class="nsmbrief">Bilan : '+outKm.toFixed(1)+' km hors tapis · '+eim+' séance(s) EIM · '+noHr+' sans FC</small>'+(alerts.size?'<small class="nsmalert">'+[...alerts].join(' · ')+'</small>':'')+'</section>';
+ const tmKm=sum(runs.filter(a=>a.tm),a=>a.km),outKm=sum(runs.filter(a=>!a.tm),a=>a.km),eim=runs.filter(a=>a.reps?.length).length,noHr=runs.filter(a=>!a.hr).length;
+ return '<section class="nsm" aria-label="Repères NSM de la semaine"><div class="line"><b>NSM · '+active+'/7 jours</b><small>objectif 6-7 · '+hard.length+' séance(s) dure(s) repérée(s)</small></div><div class="nsmdays">'+days+'</div><small class="nsmbrief">Bilan : '+(tmKm+outKm).toFixed(1)+' km dont '+tmKm.toFixed(1)+' tapis et '+outKm.toFixed(1)+' extérieur · '+eim+' séance(s) EIM · '+noHr+' sans FC</small>'+(alerts.size?'<small class="nsmalert">'+[...alerts].join(' · ')+'</small>':'')+'</section>';
 }
 function render(){
  const opened=[...document.querySelectorAll('details[open]')].map(n=>n.id);
@@ -689,7 +691,9 @@ function render(){
  const w=per.from;
  const t=totalsRange(per.from,per.to||add(per.from,6));
  const tp=viewMode==='week'?totalsRange(add(w,-7),add(w,-1)):null;
- const rpw=DATA.filter(a=>a.type==='Run'&&!a.tm&&a.pw&&a.d>=per.from&&a.d<=(per.to||add(per.from,6)));
+ const rpwAll=DATA.filter(a=>a.type==='Run'&&a.pw&&a.d>=per.from&&a.d<=(per.to||add(per.from,6)));
+ const rpwRef=rpwAll.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],rpwSurface=rpwRef?(rpwRef.tm?'tapis':'extérieur'):'';
+ const rpw=rpwRef?rpwAll.filter(a=>!!a.tm===!!rpwRef.tm):[];
  const dl=(a,b,fmt)=>((b-a)>=0?'▲ ':'▼ ')+fmt(Math.abs(b-a));
  const plabel=viewMode==='week'?'Semaine du '+date(w):per.label;
  try{const h='#sem='+per.from+(filter?'&f='+filter:'');if(location.hash!==h)history.replaceState(null,'',h)}catch{}
@@ -697,7 +701,7 @@ function render(){
  el('overview').innerHTML='<div class="bench"><b>'+plabel+'</b></div><div class="metrics">'+
    metric(dist(t[0]),'Distance')+'<div><b>'+movingTime(t[1])+'</b><small>Temps en mouvement</small></div>'+
     metric(Math.round(t[2])+' min · '+dist(t[4])+' · '+(t[1]?Math.round(t[2]/t[1]*100):0)+'%','Fractionnés')+'<div><b>'+(t[3]||0).toFixed(1)+'</b><small>RSS total</small></div>'+
-    (rpw.length?'<div><b>'+Math.round(rpw.reduce((s,a)=>s+a.pw,0)/rpw.length)+' W</b><small>Puissance moy. ('+rpw.length+' séances)</small></div>':'')+'</div>'+
+    (rpw.length?'<div><b>'+Math.round(rpw.reduce((s,a)=>s+a.pw,0)/rpw.length)+' W</b><small>Puissance moy. '+rpwSurface+' ('+rpw.length+')</small></div>':'')+'</div>'+
    (tp?'<small style="display:block;margin:8px 0 0">vs semaine précédente : '+dl(tp[0],t[0],v=>v.toFixed(1)+' km')+' · '+dl(tp[1],t[1],v=>Math.round(v)+' min')+' · fractionnés '+dl(tp[2],t[2],v=>Math.round(v)+' min')+' · '+dl(tp[3],t[3],v=>Math.round(v)+' RSS')+'</small>':'')+
    zonesBar(per.from,per.to||add(per.from,6))+(viewMode==='week'?nsmWeek(w):'');
  const max=Math.max(1,...weeks.map(d=>totalsRange(d,add(d,6))[1]));
@@ -741,24 +745,26 @@ const tt=document.createElement('button');tt.id='totop';tt.textContent='↑';tt.
 window.addEventListener('scroll',()=>{tt.style.display=window.scrollY>400?'block':'none'},{passive:true});
 renderTrend();
 let cmpSel=[];let copyTo=null;
+const progressKey=a=>(repSpec(a)||a.name)+'|'+(a.tm?'tm':'out');
 function renderProgress(){
  const box=el('progress');if(!box)return;
  const groups={};
- for(const a of DATA)if(!a.tm&&a.reps?.length){
-  const k=repSpec(a)||a.name;
+ for(const a of DATA)if(a.reps?.length){
+  const k=progressKey(a);
   (groups[k]=groups[k]||[]).push(a);
  }
- box.innerHTML='<p><small>Progressions et comparaisons hors tapis. Les séances tapis restent dans les fiches.</small></p>';
+ box.innerHTML='<p><small>Progressions séparées par surface : tapis et extérieur.</small></p>';
  for(const k of Object.keys(groups).sort()){
   const list=groups[k].slice().sort((a,b)=>a.d.localeCompare(b.d));
   if(list.length<2)continue;
+  const base=repSpec(list[0])||list[0].name,surface=list[0].tm?'tapis':'extérieur';
   const W=680,H=90,P=30;
   const ps=list.map(a=>repMean(a)||0);
   const lo=Math.min(...ps)*0.97,hi=Math.max(...ps)*1.03;
   const x=i=>P+(list.length>1?i/(list.length-1):0)*(W-2*P);
   const y=v=>H-P-(v-lo)/((hi-lo)||1)*(H-2*P);
   let dots='',line='';
-  const tg=TARGETS[k]||null;
+  const tg=TARGETS[base]||null;
   const band=tg?'<rect x="'+P+'" y="'+y(tg-3).toFixed(1)+'" width="'+(W-2*P)+'" height="'+Math.max(2,y(tg+12)-y(tg-3)).toFixed(1)+'" fill="#9bb87f" opacity="0.18"/>':'';
   list.forEach((a,i)=>{
    const pm=ps[i];
@@ -767,7 +773,7 @@ function renderProgress(){
    dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'"><title>'+date(a.d)+' · '+pace(pm)+'</title></circle>';
   });
   line=list.map((a,i)=>x(i).toFixed(1)+','+y(ps[i]).toFixed(1)).join(' ');
-  box.insertAdjacentHTML('beforeend','<div class="pgroup"><b>'+esc(k)+'</b> <small>'+list.length+' séances</small><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="3 3" opacity="0"/>'+band+'<polyline points="'+line+'" fill="none" stroke="#9bb87f" stroke-width="1.5"/>'+dots+'</svg>'+(tg?'<small style="display:block;margin:2px 0 0 '+P+'px">bande verte = cible '+clock(tg)+'/km (±) · point orange trop rapide, bleu trop lent</small>':'')+'</div>');
+  box.insertAdjacentHTML('beforeend','<div class="pgroup"><b>'+esc(base)+' · '+surface+'</b> <small>'+list.length+' séances</small><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="3 3" opacity="0"/>'+band+'<polyline points="'+line+'" fill="none" stroke="#9bb87f" stroke-width="1.5"/>'+dots+'</svg>'+(tg?'<small style="display:block;margin:2px 0 0 '+P+'px">bande verte = cible '+clock(tg)+'/km (±) · point orange trop rapide, bleu trop lent</small>':'')+'</div>');
  }
  renderCompare();
 }
@@ -786,7 +792,7 @@ function renderCompare(){
  }
  const meanRow='<tr><th>Allure moyenne</th>'+acts.map(a=>'<td class="'+paceCls(repMean(a),targetOf(a))+'"><b>'+pace(repMean(a))+'</b></td>').join('')+'<td>écart en s/km vs la 1re</td></tr>';
  const recRow='<tr><th>Récup. moyenne</th>'+acts.map(a=>{const v=a.reps.filter(r=>r.rec);if(!v.length)return '<td>—</td>';const pm=sum(v,r=>r.rec.pace)/v.length,sm=sum(v,r=>r.rec.seconds)/v.length;return '<td>'+pace(pm)+' <small>'+clock(sm)+'</small></td>'}).join('')+'<td></td></tr>';
- c.innerHTML='<h3 style="margin:10px 0 4px">Comparaison ('+acts.length+' séances)</h3><table style="min-width:520px"><tr><th></th>'+acts.map(a=>'<th>'+a.d+' '+esc(a.name)+'</th>').join('')+'<th>Écart</th></tr>'+meanRow+recRow+rows+'</table><button id="cmpclear" style="margin:6px 0">Effacer la sélection</button>';
+ c.innerHTML='<h3 style="margin:10px 0 4px">Comparaison ('+acts.length+' séances)</h3><table style="min-width:520px"><tr><th></th>'+acts.map(a=>'<th>'+a.d+' '+esc(a.name)+' · '+(a.tm?'tapis':'extérieur')+'</th>').join('')+'<th>Écart</th></tr>'+meanRow+recRow+rows+'</table><button id="cmpclear" style="margin:6px 0">Effacer la sélection</button>';
  el('cmpclear').onclick=()=>{cmpSel=[];renderProgress()};
 }
 
@@ -837,23 +843,24 @@ function renderCoach(rng){
  const bars=dweeks.map(w=>{const ls=weekRuns(w).filter(a=>a.reps?.length);const v=ls.map(dHr).filter(x=>x!=null);return {w,v:v.length?sum(v,x=>x)/v.length:null}});
  const maxd=Math.max(10,...bars.map(b=>b.v||0));
  // records : meilleure allure tenue >=3 min et meilleure seance result
- let bestEff=null;
- for(const a of DATA)if(!a.tm)for(const r of a.reps||[])if(r.pace>0&&r.seconds>=180&&(!bestEff||r.pace<bestEff.pace))bestEff={d:a.d,pace:r.pace,sec:r.seconds,m:r.metres};
+ const bestEff={tm:null,out:null};
+ for(const a of DATA)for(const r of a.reps||[]){const surface=a.tm?'tm':'out';if(r.pace>0&&r.seconds>=180&&(!bestEff[surface]||r.pace<bestEff[surface].pace))bestEff[surface]={d:a.d,pace:r.pace,sec:r.seconds,m:r.metres}}
  let race=null;
- for(const a of DATA)if(!a.tm&&isResult(a)&&a.km>=9.5&&(!race||a.d>race.d))race=a;
+ for(const a of DATA)if(isResult(a)&&a.km>=9.5&&(!race||a.d>race.d))race=a;
  let vdot=null;
  if(race){const v=a0=>a0.km*1000/a0.seconds*60;const vo2=0.000104*v(race)*v(race)+0.182254*v(race)-4.6;vdot=vo2/(race.seconds>3600?0.85:0.88)}
  // ramp
  const l7=LOAD.at(-1),p7=LOAD[LOAD.length-8];
  const rampv=p7?l7.ctl-p7.ctl:null;
  // records de la periode affichee
- const longRun=[...DATA].filter(a=>a.type==='Run'&&!a.tm&&inR(a)).sort((a,b)=>b.km-a.km)[0];
+ const longRun=[...DATA].filter(a=>a.type==='Run'&&inR(a)).sort((a,b)=>b.km-a.km)[0];
  let bigW=null;
  for(const wk2 of weeks)if(wk2>=rf&&add(wk2,6)<=add(rt,6)){const v=totalsRange(wk2,add(wk2,6))[1];if(!bigW||v>bigW.v)bigW={w:wk2,v}}
  const famBest={};
- for(const a of DATA)if(!a.tm&&a.reps?.length&&inR(a)){const k=repSpec(a);if(!k||!TARGETS[k])continue;const m=repMean(a);if(m&&(!famBest[k]||m<famBest[k].m))famBest[k]={m,d:a.d}}
+ for(const a of DATA)if(a.reps?.length&&inR(a)){const k=repSpec(a);if(!k||!TARGETS[k])continue;const m=repMean(a),surface=a.tm?'tm':'out',cur=famBest[k]||(famBest[k]={});if(m&&(!cur[surface]||m<cur[surface].m))cur[surface]={m,d:a.d}}
  // EF (decouplage puissance/FC)
- const efW=weeks.slice(-8).map(w=>{const v=weekRuns(w).filter(a=>ef(a)).map(a=>ef(a));return {w,v:v.length?sum(v,x=>x)/v.length:null}});
+ const efRef=DATA.filter(a=>ef(a)).sort((a,b)=>b.d.localeCompare(a.d))[0],efTm=efRef?!!efRef.tm:false,efSurface=efTm?'tapis':'extérieur';
+ const efW=weeks.slice(-8).map(w=>{const v=weekRuns(w).filter(a=>ef(a)&&!!a.tm===efTm).map(a=>ef(a));return {w,v:v.length?sum(v,x=>x)/v.length:null}});
  const ef7=efW.at(-1).v;
  const efPrev=efW.slice(-4,-1).filter(b=>b.v).map(b=>b.v);
  const efDrop=ef7&&efPrev.length>=2&&ef7<sum(efPrev,x=>x)/efPrev.length*0.95;
@@ -875,6 +882,7 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   (lrOld?'<p class="suggest"><b>⚠ Sortie longue</b> : dernière le '+date(lrs)+', plus de 10 jours. Envisager une SL cette semaine.</p>':'')+
   '<p class="finish">Référence courante : <b>'+esc(REF.name)+'</b> le '+date(REF.d)+' · '+REF.km+' km en '+clock(REF.time)+' ('+pace(SEUIL)+'/km) · toutes les allures EIM et cibles sont calées dessus'+(REF.marked?' · marquée ★':'')+'</p>'+
   '<p class="finish">Prédictions Stryd (CP '+PRED_CP+' W du jour) : 5 km <b>'+PRED[0].t+'</b> · 10 km <b>'+PRED[1].t+'</b> · semi <b>'+PRED[2].t+'</b></p>'+
+  '<p><small>CP indicative : ne pas la recalibrer avec les séances tapis. Puissance et EF sont comparées par surface.</small></p>'+
   '<p class="finish">Objectif hebdo : <input id="goalkm" type="number" min="0" step="0.5" value="'+wkGoal+'" style="width:70px" title="Modifier l objectif puis recliquer ailleurs"> km · réalisé cette semaine <b>'+wkKm.toFixed(1)+' km</b>'+(wkGoal>0?' ('+Math.round(wkKm/wkGoal*100)+' % du plan)':'')+'</p>'+
   (rampv!=null&&rampv>5?'<p class="suggest"><b>⚠ Ramp rate '+fmtS(rampv)+' CTL/7 j</b> — montée de charge rapide, risque de blessure ; maintenir avant d\'augmenter.</p>':'')+
   (l7&&l7.tsb<-30?'<p class="suggest"><b>⚠ TSB '+l7.tsb.toFixed(0)+'</b> — dette de fraîcheur élevée, prévoir de l\'endurance facile.</p>':'')+
@@ -887,13 +895,13 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   '<div class="stat"><b>'+wk.toFixed(0)+'</b><small>RSS 7 j</small></div>'+
   '<div class="stat"><b>'+mono.toFixed(2)+'</b><small>monotonicity (Foster)</small></div>'+
   '<div class="stat"><b>'+strain.toFixed(0)+'</b><small>strain</small></div>'+
-  '<div class="stat"><b>'+(ef7?ef7.toFixed(2):'—')+'</b><small>EF 7 j hors tapis (W/bpm)</small></div>'+
+  '<div class="stat"><b>'+(ef7?ef7.toFixed(2):'—')+'</b><small>EF 7 j '+efSurface+' (W/bpm)</small></div>'+
   '<div class="stat"><b>'+(rpe7!=null?rpe7.toFixed(1):'—')+'</b><small>RPE moyen 7 j</small></div>'+
   '<div class="stat"><b>'+(confPct!=null?Math.round(confPct)+' %':'—')+'</b><small>conformité EIM (reps/standard)</small></div>'+
   '</div>'+
-  (vdot?'<p><small>VO2max estimé (Daniels simplifié, '+date(race.d)+' '+esc(race.name)+') : <b>'+vdot.toFixed(1)+'</b></small></p>':'')+
-  (bestEff?'<p><small>Meilleure allure ≥ 3 min : <b>'+pace(bestEff.pace)+'/km</b> ('+Math.round(bestEff.m)+' m le '+date(bestEff.d)+')</small></p>':'')+
-  ''+(efDrop?'<p class="suggest"><b>⚠ EF en baisse</b> ('+ef7.toFixed(2)+' vs '+ (sum(efPrev,x=>x)/efPrev.length).toFixed(2)+' W/bpm sur les 4 semaines d\'avant) : économie de course dégradée, possible fatigue accumulée.</p>':'')+
+  (vdot?'<p><small>VO2max estimé (Daniels simplifié, '+date(race.d)+' '+esc(race.name)+' · '+(race.tm?'tapis':'extérieur')+') : <b>'+vdot.toFixed(1)+'</b></small></p>':'')+
+  (['tm','out'].map(surface=>{const b=bestEff[surface];return b?'<p><small>Meilleure allure ≥ 3 min · '+(surface==='tm'?'Tapis':'Extérieur')+' : <b>'+pace(b.pace)+'/km</b> ('+Math.round(b.m)+' m le '+date(b.d)+')</small></p>':''}).join(''))+
+  ''+(efDrop?'<p class="suggest"><b>⚠ EF '+efSurface+' en baisse</b> ('+ef7.toFixed(2)+' vs '+ (sum(efPrev,x=>x)/efPrev.length).toFixed(2)+' W/bpm sur les 4 semaines d\'avant) : économie de course dégradée, possible fatigue accumulée.</p>':'')+
   '<h3 style="margin:12px 0 4px">Chaussures (historique complet Stryd + km manuels)</h3>'+
   '<small>Jauge basée sur la limite d’usure Stryd · alerte à partir de 80 %</small>'+
   shoeCur.map(s=>{const pct=Math.round(shoePct(s));const warn=!s.ret&&s.limit&&pct>=80;const rest=s.limit?Math.round((s.limit-s.km)*10)/10:0;return '<div class="loadrow'+(warn?' warn':'')+(s.ret?' ret':'')+'"><div class="line"><span>'+esc(s.name)+(s.ret?' · retirée':'')+' · '+s.n+' séances'+(s.first?' · du '+date(s.first)+' au '+date(s.last):'')+'</span><b>'+s.km.toFixed(1)+' km'+(s.limit?' / '+s.limit.toFixed(0)+' km':'')+'</b></div>'+(s.limit?'<div class="shoebar"><i style="width:'+Math.min(100,pct)+'%"></i></div>':'')+'<small>'+(s.ret?'Retirée':!s.limit?'Limite non définie':pct>=100?'Limite atteinte · à remplacer':pct>=80?'Fin de vie proche':'En service')+(s.limit?' · '+pct+' % · '+(rest>=0?rest.toFixed(1)+' km restants':Math.abs(rest).toFixed(1)+' km au-delà de la limite'):'')+(s.add?' · dont '+s.add.toFixed(1)+' km saisis manuellement':'')+'</small></div>'}).join('')+
@@ -901,13 +909,13 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+(cnt[k]?Math.round(cnt[k])+' min':'—')+'</b></div>').join('')+
   '<h3 style="margin:12px 0 4px">ΔFC pic → fin de récupération (moyenne hebdo, 8 dernières semaines)</h3>'+
   '<div class="crow" style="margin:6px 0">'+
-  '<div class="stat"><b>'+(longRun?longRun.km.toFixed(1)+' km':'—')+'</b><small>plus longue sortie ('+(longRun?date(longRun.d):'')+')</small></div>'+
+  '<div class="stat"><b>'+(longRun?longRun.km.toFixed(1)+' km':'—')+'</b><small>plus longue sortie ('+(longRun?date(longRun.d)+' · '+(longRun.tm?'tapis':'extérieur'):'')+')</small></div>'+
   '<div class="stat"><b>'+(bigW?movingTime(bigW.v):'—')+'</b><small>plus grosse semaine ('+(bigW?date(bigW.w):'')+')</small></div>'+
   '</div>'+
-  '<h3 style="margin:12px 0 4px">EF hebdo hors tapis (W/bpm, 8 dernières semaines)</h3>'+
+  '<h3 style="margin:12px 0 4px">EF hebdo '+efSurface+' (W/bpm, 8 dernières semaines)</h3>'+
   '<div class="hbars">'+efW.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?Math.min(100,b.v/efMax*100):0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(2):'—')+'</small></div>').join('')+'</div>'+
   '<h3 style="margin:12px 0 4px">Meilleure séance par famille sur la période</h3>'+
-  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+(famBest[k]?pace(famBest[k].m)+' <small>'+date(famBest[k].d)+'</small>':'—')+'</b></div>').join('')+
+  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+['tm','out'].map(surface=>{const b=famBest[k]?.[surface];return b?(surface==='tm'?'TP ':'Ext ')+pace(b.m)+' <small>'+date(b.d)+'</small>':'—'}).join(' · ')+'</b></div>').join('')+
   '<div class="hbars">'+bars.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?b.v/maxd*100:0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(0)+' bpm':'—')+'</small></div>').join('')+'</div>';
 }
 function renderHeatmap(year){
@@ -1012,7 +1020,7 @@ el('cbmode').onclick=()=>{CBMODE=!CBMODE;document.body.classList.toggle('cb',CBM
 const vmSync=()=>{for(const b of document.querySelectorAll('#vmodes button'))b.classList.toggle('active',b.dataset.vm===viewMode)};
 vmSync();
 document.getElementById('vmodes').onclick=e=>{const v=e.target.dataset.vm;if(!v)return;viewMode=v;try{localStorage.setItem('tl-vm',v)}catch{}anchor=null;vmSync();render()};
-el('progress').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.cmp;if(!v)return;const [k,d]=v.split('|');const i=cmpSel.findIndex(s=>s.d===d&&s.k===k);if(i>=0)cmpSel.splice(i,1);else{cmpSel=cmpSel.filter(s=>s.k===k);cmpSel.push({k,d,name:DATA.find(a=>a.d===d&&(repSpec(a)||a.name)===k).name});if(cmpSel.length>3)cmpSel.shift()}renderProgress()});
+el('progress').addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.cmp;if(!v)return;const [k,d]=v.split('|');const i=cmpSel.findIndex(s=>s.d===d&&s.k===k);if(i>=0)cmpSel.splice(i,1);else{cmpSel=cmpSel.filter(s=>s.k===k);cmpSel.push({k,d,name:DATA.find(a=>a.d===d&&progressKey(a)===k).name});if(cmpSel.length>3)cmpSel.shift()}renderProgress()});
 if(!DATA.length)el('status').textContent='Aucune donnée.';
 renderProgress();
 el('printb').onclick=()=>{const was=[];document.querySelectorAll('details:not([open])').forEach(d=>{d.open=true;was.push(d)});setTimeout(()=>{try{window.print()}catch{}setTimeout(()=>was.forEach(d=>d.open=false),400)},60)};
