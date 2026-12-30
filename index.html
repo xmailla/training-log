@@ -585,10 +585,11 @@ function render(){
  const prev=LOAD[LOAD.length-8];
  const acl=LOAD.slice(-3).reduce((t,x)=>t+x.rss,0);
  const rampv=prev?l.ctl-prev.ctl:null;
+ const avg7=LOAD.slice(-7).reduce((t,x)=>t+x.rss,0)/7;
+ const proj=t=>{const c=l.ctl*Math.exp(-t/42)+avg7*(1-Math.exp(-t/42));const a=l.atl*Math.exp(-t/7)+avg7*(1-Math.exp(-t/7));return c-a};
+ const loadRows=[['TSB projeté +7 j',proj(7)],['TSB projeté +14 j',proj(14)],['Charge chronique (CTL)',l?.ctl],['Charge aiguë (ATL)',l?.atl],['Charge aiguë 3 j (ACL)',acl],['Forme (TSB)',l?.tsb],['Ramp rate (7 j)',rampv]];
  el('load').innerHTML='<small>Au '+date(l?l.d:latest)+'</small>'+
-  (()=>{const avg7=LOAD.slice(-7).reduce((t,x)=>t+x.rss,0)/7;const proj=t=>{const c=l.ctl*Math.exp(-t/42)+avg7*(1-Math.exp(-t/42));const a=l.atl*Math.exp(-t/7)+avg7*(1-Math.exp(-t/7));return c-a};
-   return [['TSB projeté +7 j',proj(7)],['TSB projeté +14 j',proj(14)]]})(),  [['Charge chronique (CTL)',l?.ctl],['Charge aiguë (ATL)',l?.atl],['Charge aiguë 3 j (ACL)',acl],['Forme (TSB)',l?.tsb],['Ramp rate (7 j)',rampv]]
-  .map(([k,v])=>{const warn=(k.indexOf('Ramp')===0&&v>5)||(k.indexOf('Forme')===0&&v<-30);return '<div class="line loadrow'+(warn?' warn':'')+'"><span>'+k+'</span><b>'+(v==null?'—':(k.indexOf('Ramp')===0&&v>0?'+':'')+v.toFixed(1))+(warn?' ⚠':'')+'</b></div>'}).join('');
+  loadRows.map(([k,v])=>{const warn=(k.indexOf('Ramp')===0&&v>5)||(k.indexOf('Forme')===0&&v<-30);return '<div class="line loadrow'+(warn?' warn':'')+'"><span>'+k+'</span><b>'+(v==null?'—':(k.indexOf('Ramp')===0&&v>0?'+':'')+v.toFixed(1))+(warn?' ⚠':'')+'</b></div>';}).join('');
  el('filters').innerHTML=names.map((s,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filter)+'" class="'+(i===filter?'active':'')+'">'+s+'</button>').join('');
  const q=(el('q').value||'').trim().toLowerCase();
  const inRange=a=>viewMode==='week'?monday(a.d)===w:(a.d>=per.from&&a.d<=per.to);
