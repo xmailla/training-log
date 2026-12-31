@@ -276,6 +276,8 @@ body.dark #gel-tab .jump{background:#3c6b4c}
 @media print{#gel-tab{display:none!important}}
 
 .paceTip{border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
+#paceTooltip{position:fixed;z-index:99999;display:none;pointer-events:none;max-width:min(360px,calc(100vw - 16px));background:#fff;color:#24332a;border:1px solid #d5dbd0;border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+body.dark #paceTooltip{background:#223229;color:#d8e4da;border-color:#5a7062;box-shadow:0 2px 8px rgba(0,0,0,.55)}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
@@ -458,7 +460,7 @@ const speedMode=()=>el('mode')&&el('mode').value==='Speed';
 const clock=n=>Math.floor(Math.round(n)/60)+':'+String(Math.round(n)%60).padStart(2,'0');
 const pace=n=>{const v=n*(imp()?1.609344:1);return speedMode()?(3600/v).toFixed(2)+(imp()?' mph':' km/h'):clock(v)+(imp()?'/mi':'/km')};
 const paceAlt=n=>{if(!(n>0)||!Number.isFinite(n))return '';const v=n*(imp()?1.609344:1);return speedMode()?clock(v)+(imp()?'/mi':'/km'):(3600/v).toFixed(2)+(imp()?' mph':' km/h')};
-const paceTip=n=>{const alt=paceAlt(n);return alt?'<span class="paceTip" title="Équivalence : '+alt+'">'+pace(n)+'</span>':pace(n)};
+const paceTip=n=>{const alt=paceAlt(n);return alt?'<span class="paceTip" data-pace-tip="Équivalence : '+alt+'">'+pace(n)+'</span>':pace(n)};
 const dist=n=>(n/(imp()?1.609344:1)).toFixed(2)+(imp()?' mi':' km');
 const hr=n=>n>0?Math.round(n)+' bpm':'—';
 const isLongRun=a=>a.type==='Run'&&/^(sl|sortie longue|long\s*run)$/i.test(a.name.trim());
@@ -985,7 +987,7 @@ function renderProgress(){
    const pm=ps[i];
    const pal=CBMODE?{ok:'#0072B2',fast:'#D55E00',slow:'#56B4E9'}:{ok:'#3f7d4e',fast:'#c2703d',slow:'#4a6fa5'};const base=tg==null?pal.ok:(pm<tg-3?pal.fast:pm>tg+12?pal.slow:pal.ok);
    const c=cmpSel.find(s=>s.d===a.d&&s.k===k)?'#b3541e':base;
-   dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'"><title>'+date(a.d)+' · '+pace(pm)+' · éq. '+paceAlt(pm)+'</title></circle>';
+   dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'" data-pace-tip="'+date(a.d)+' · '+pace(pm)+' · éq. '+paceAlt(pm)+'"></circle>';
   });
   line=list.map((a,i)=>x(i).toFixed(1)+','+y(ps[i]).toFixed(1)).join(' ');
   box.insertAdjacentHTML('beforeend','<div class="pgroup"><b>'+esc(base)+' · '+surface+'</b> <small>'+list.length+' séances</small><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="3 3" opacity="0"/>'+band+'<polyline points="'+line+'" fill="none" stroke="#9bb87f" stroke-width="1.5"/>'+dots+'</svg>'+(tg?'<small style="display:block;margin:2px 0 0 '+P+'px">bande verte = cible '+clock(tg)+'/km (±) · point orange trop rapide, bleu trop lent</small>':'')+'</div>');
@@ -1238,8 +1240,24 @@ el('sessions').addEventListener('click',e=>{
  if(t.dataset&&t.dataset.races){const[d,n]=t.dataset.races.split('|');const a=DATA.find(x=>x.d===d&&x.name===n);if(a){const rk=a.tm?a.km-1.6:a.km,rs=a.tm?a.seconds-600:a.seconds;const line=' {d:'+JSON.stringify(a.d)+',name:'+JSON.stringify(a.name)+',km:'+rk.toFixed(1)+',time:'+Math.round(rs)+'},';const done=()=>{el('status').textContent='Ligne RACES copiée : '+line;clearTimeout(copyTo);copyTo=setTimeout(()=>{el('status').textContent=''},4000)};try{navigator.clipboard.writeText(line).then(done)}catch{done()}}}
 });
 document.body.addEventListener('change',e=>{if(e.target.id==='goalkm'){try{localStorage.setItem('tl-goal',String(parseFloat(e.target.value)||0))}catch{}render()}});
-el('units').onchange=()=>{try{localStorage.setItem('tl-units',el('units').value)}catch{}render();renderProgress()};
-el('mode').onchange=()=>{try{localStorage.setItem('tl-mode',el('mode').value)}catch{}render();renderProgress()};
+const paceTipBox=document.createElement('div');
+paceTipBox.id='paceTooltip';paceTipBox.setAttribute('role','tooltip');paceTipBox.setAttribute('aria-hidden','true');document.body.appendChild(paceTipBox);
+const hidePaceTip=()=>{paceTipBox.style.display='none';paceTipBox.setAttribute('aria-hidden','true')};
+const movePaceTip=e=>{
+ const pad=14,w=paceTipBox.offsetWidth,h=paceTipBox.offsetHeight,vw=window.innerWidth||document.documentElement.clientWidth,vh=window.innerHeight||document.documentElement.clientHeight;
+ let x=e.clientX+pad,y=e.clientY+pad;
+ if(x+w>vw-8)x=e.clientX-w-pad;if(y+h>vh-8)y=e.clientY-h-pad;
+ paceTipBox.style.left=Math.max(8,x)+'px';paceTipBox.style.top=Math.max(8,y)+'px';
+};
+document.body.addEventListener('mouseover',e=>{
+ const t=e.target.closest?.('[data-pace-tip]');if(!t){hidePaceTip();return}
+ paceTipBox.textContent=t.dataset.paceTip;paceTipBox.style.display='block';paceTipBox.setAttribute('aria-hidden','false');movePaceTip(e);
+});
+document.body.addEventListener('mousemove',e=>{if(paceTipBox.style.display==='block')movePaceTip(e)});
+document.body.addEventListener('mouseout',e=>{const t=e.target.closest?.('[data-pace-tip]');if(t&&!t.contains(e.relatedTarget))hidePaceTip()});
+document.body.addEventListener('mouseleave',hidePaceTip);document.addEventListener('scroll',hidePaceTip,true);
+el('units').onchange=()=>{hidePaceTip();try{localStorage.setItem('tl-units',el('units').value)}catch{}render();renderProgress()};
+el('mode').onchange=()=>{hidePaceTip();try{localStorage.setItem('tl-mode',el('mode').value)}catch{}render();renderProgress()};
 el('filters').onclick=e=>{if(e.target.dataset.filter!==undefined){filter=+e.target.dataset.filter;render()}};
 el('q').oninput=()=>render();
 try{if(localStorage.getItem('tl-dark')==='1')document.body.classList.add('dark')}catch{}
