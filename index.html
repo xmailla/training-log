@@ -275,6 +275,7 @@ body.dark #gel-tab .notice{color:#e09a6b}
 body.dark #gel-tab .jump{background:#3c6b4c}
 @media print{#gel-tab{display:none!important}}
 
+.paceTip{border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
 <main>
@@ -456,6 +457,8 @@ const imp=()=>el('units').value==='Imperial';
 const speedMode=()=>el('mode')&&el('mode').value==='Speed';
 const clock=n=>Math.floor(Math.round(n)/60)+':'+String(Math.round(n)%60).padStart(2,'0');
 const pace=n=>{const v=n*(imp()?1.609344:1);return speedMode()?(3600/v).toFixed(2)+(imp()?' mph':' km/h'):clock(v)+(imp()?'/mi':'/km')};
+const paceAlt=n=>{if(!(n>0)||!Number.isFinite(n))return '';const v=n*(imp()?1.609344:1);return speedMode()?clock(v)+(imp()?'/mi':'/km'):(3600/v).toFixed(2)+(imp()?' mph':' km/h')};
+const paceTip=n=>{const alt=paceAlt(n);return alt?'<span class="paceTip" title="Équivalence : '+alt+'">'+pace(n)+'</span>':pace(n)};
 const dist=n=>(n/(imp()?1.609344:1)).toFixed(2)+(imp()?' mi':' km');
 const hr=n=>n>0?Math.round(n)+' bpm':'—';
 const isLongRun=a=>a.type==='Run'&&/^(sl|sortie longue|long\s*run)$/i.test(a.name.trim());
@@ -754,7 +757,7 @@ function autoComparison(a){
  const b=candidates.filter(x=>!!x.tm===!!a.tm).sort((x,y)=>y.d.localeCompare(x.d))[0]||candidates.sort((x,y)=>y.d.localeCompare(x.d))[0];
  if(!b)return '';
  const surface=!!a.tm===!!b.tm?(a.tm?'tapis':'extérieur'):'surfaces différentes';
- return '<p class="autocmp"><small>Vs '+date(b.d)+' · '+surface+' : '+pace(repMean(a))+' vs '+pace(repMean(b))+' ('+fmtInt(repMean(a)-repMean(b))+' s/km) · dispersion '+repSpread(a)+' vs '+repSpread(b)+' s/km</small></p>';
+ return '<p class="autocmp"><small>Vs '+date(b.d)+' · '+surface+' : '+paceTip(repMean(a))+' vs '+paceTip(repMean(b))+' ('+fmtInt(repMean(a)-repMean(b))+' s/km) · dispersion '+repSpread(a)+' vs '+repSpread(b)+' s/km</small></p>';
 }
 const avgRss=()=>sum(DATA,a=>a.rss||0)/(DATA.length||1);
 let repSort={};
@@ -772,7 +775,7 @@ function repTable(a){
  const th=(k,l)=>'<th data-sort="'+a.d+'|'+k+'" style="cursor:pointer" title="Trier">'+l+((st&&st.k===k)?(st.asc?' ▲':' ▼'):' <small style="font-size:.7em;color:#7d8f80">⇅</small>')+'</th>';
  let rows0=a.reps.map((r,i)=>Object.assign({},r,{idx:i+1}));
  if(st){const key=r=>st.k==='dist'?(r.metres||0):st.k==='pace'?r.pace:st.k==='dur'?r.seconds:st.k==='hr'?r.hr:st.k==='fmh'?(r.finalMinuteHr||0):st.k==='peak'?r.peak:(r.rec?(st.k==='recp'?r.rec.pace:r.rec.seconds):-1);rows0.sort((x,y)=>st.asc?key(x)-key(y):key(y)-key(x))}
- const rows=rows0.map(r=>'<tr><td>'+r.idx+'</td><td>'+Math.round(r.metres||0)+' m</td><td class="'+paceCls(r.pace,tgt)+'"><b>'+pace(r.pace)+'</b></td><td>'+clock(r.seconds)+'</td><td>'+pulse(r.hr)+'</td>'+(show?'<td><b>'+pulse(r.finalMinuteHr||0)+'</b></td>':'')+'<td>'+pulse(r.peak)+'</td>'+(rec?'<td>'+(r.rec?pace(r.rec.pace)+' <small>'+clock(r.rec.seconds)+'</small>':'—')+'</td>':'')+'</tr>').join('');
+ const rows=rows0.map(r=>'<tr><td>'+r.idx+'</td><td>'+Math.round(r.metres||0)+' m</td><td class="'+paceCls(r.pace,tgt)+'"><b>'+paceTip(r.pace)+'</b></td><td>'+clock(r.seconds)+'</td><td>'+pulse(r.hr)+'</td>'+(show?'<td><b>'+pulse(r.finalMinuteHr||0)+'</b></td>':'')+'<td>'+pulse(r.peak)+'</td>'+(rec?'<td>'+(r.rec?paceTip(r.rec.pace)+' <small>'+clock(r.rec.seconds)+'</small>':'—')+'</td>':'')+'</tr>').join('');
  const head='<tr><th>Rep</th>'+th('dist','Dist.')+th('pace','Allure')+th('dur','Durée')+th('hr','FC moy.')+(show?th('fmh','60 dern. s'):'')+th('peak','FC pic')+(rec?th('recp','Récup.'):'')+'</tr>';
  return (tgt?'<p class="finish">Cible '+esc(repSpec(a))+' : <b>'+clock(tgt)+'/km</b> · <span class="tg-ok">vert</span> dans la cible · <span class="tg-fast">orange trop rapide</span> · <span class="tg-slow">bleu trop lent (toléré EIM)</span>'+((tgt&&EIM_STD[repSpec(a)])?' · '+a.reps.length+'/'+EIM_STD[repSpec(a)]+' reps (standard EIM)':'')+'</p>':'')+
  (all?'<p class="finish">FC des 60 dernières secondes · <b>'+Math.round(sum(vals,v=>v)/vals.length)+' bpm ('+pct(sum(vals,v=>v)/vals.length)+')</b> en moyenne sur toutes les reps</p>':'')+
@@ -789,9 +792,9 @@ function card(a){
  const mean=running&&a.reps?.length?repMean(a):0;
  let body='';
  if(running){
-  body='<p>'+dist(a.km)+' · '+clock(a.seconds)+' moving · '+pace(p)+' global</p>'+
+  body='<p>'+dist(a.km)+' · '+clock(a.seconds)+' moving · '+paceTip(p)+' global</p>'+
        '<p>FC moyenne '+hr(a.hr)+' · RSS '+(a.rss??'—')+((a.rss&&avgRss())?' ('+(a.rss/avgRss()).toFixed(1)+'\u00d7 moy.)':'')+(a.pw?' · P '+Math.round(a.pw)+' W ('+(a.pw/WEIGHT).toFixed(1)+' W/kg)':'')+((ef(a)?' · EF '+ef(a).toFixed(2)+' W/bpm':''))+'</p>'+
-       (mean?'<p><b>Work reps · '+pace(mean)+'</b> · FC moyenne reps '+workRepHR(a)+'</p>':'')+
+       (mean?'<p><b>Work reps · '+paceTip(mean)+'</b> · FC moyenne reps '+workRepHR(a)+'</p>':'')+
        sessionMetrics(a)+autoComparison(a)+
        sizBar(a)+
        repTable(a)+
@@ -800,7 +803,7 @@ function card(a){
   body=strengthDetails(a)||'<p>'+Math.round(a.seconds/60)+' min</p>';
  }
  return '<details class="item" id="'+a.d+'"><summary><span><small>'+date(a.d)+'</small><b>'+esc(a.name)+'</b>'+(a.tm?'<i class="tmbadge" title="Tapis (salle, aller-retour inclus)">TP</i>':'')+((running&&a.hr===0)?'<i class="tmbadge" title="FC non enregistrée">FC?</i>':'')+'</span>'+
- '<span>'+(running?(mean?'<b>'+pace(mean)+'</b><small>work reps</small>':dist(a.km)+'<small>'+clock(a.seconds)+' moving</small>'):Math.round(a.seconds/60)+' min')+'</span></summary>'+
+ '<span>'+(running?(mean?'<b>'+paceTip(mean)+'</b><small>work reps</small>':dist(a.km)+'<small>'+clock(a.seconds)+' moving</small>'):Math.round(a.seconds/60)+' min')+'</span></summary>'+
  '<div class="inside">'+body+'</div></details>';
 }
 function sizBar(a){if(!a.siz||a.siz.length!==5)return '';const tot=sum(a.siz,x=>x)||1;const cols=CBMODE?['#cbd4d6','#90b3c4','#5b8cb0','#0072B2','#D55E00']:['#c2d4b8','#94b884','#5f9450','#33663a','#b3541e'];const segs=a.siz.map((s,i)=>s>0?'<i style="width:'+(s/tot*100).toFixed(1)+'%;background:'+cols[i]+'" title="Z'+(i+1)+' : '+clock(s)+' ('+Math.round(s/tot*100)+' %)"></i>':'').join('');return '<div class="sizbar" role="img" aria-label="Temps par zone de puissance">'+segs+'</div><small>Répartition du temps par zone de puissance Z1-Z5 (seuils 65/80/90/100 % de la CP du jour)</small>'}
@@ -852,7 +855,7 @@ function wireSessionGraph(wrap,a){
   for(const r of gr)if(Math.abs(r[0]-target)<Math.abs(best[0]-target))best=r;
   const x=L+(best[0]-t0)/span*(W-L-R);
   line.setAttribute('x1',x);line.setAttribute('x2',x);text.setAttribute('x',Math.max(L+95,Math.min(W-R-95,x)));
-  text.textContent=clock(best[0])+' · '+(best[1]?pace(best[1]):'allure —')+' · '+(best[2]?best[2]+' bpm':'FC —')+' · '+(best[3]?best[3]+' W':'watts —');
+  text.textContent=clock(best[0])+' · '+(best[1]?pace(best[1])+' ('+paceAlt(best[1])+')':'allure —')+' · '+(best[2]?best[2]+' bpm':'FC —')+' · '+(best[3]?best[3]+' W':'watts —');
   cursor.setAttribute('visibility','visible');times.setAttribute('opacity','0');
  });
  svg.addEventListener('mouseleave',hide);
@@ -982,7 +985,7 @@ function renderProgress(){
    const pm=ps[i];
    const pal=CBMODE?{ok:'#0072B2',fast:'#D55E00',slow:'#56B4E9'}:{ok:'#3f7d4e',fast:'#c2703d',slow:'#4a6fa5'};const base=tg==null?pal.ok:(pm<tg-3?pal.fast:pm>tg+12?pal.slow:pal.ok);
    const c=cmpSel.find(s=>s.d===a.d&&s.k===k)?'#b3541e':base;
-   dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'"><title>'+date(a.d)+' · '+pace(pm)+'</title></circle>';
+   dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(pm).toFixed(1)+'" r="4" fill="'+c+'" style="cursor:pointer" data-cmp="'+k+'|'+a.d+'"><title>'+date(a.d)+' · '+pace(pm)+' · éq. '+paceAlt(pm)+'</title></circle>';
   });
   line=list.map((a,i)=>x(i).toFixed(1)+','+y(ps[i]).toFixed(1)).join(' ');
   box.insertAdjacentHTML('beforeend','<div class="pgroup"><b>'+esc(base)+' · '+surface+'</b> <small>'+list.length+' séances</small><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+P+'" y1="'+y(0)+'" x2="'+(W-P)+'" y2="'+y(0)+'" stroke="#b0bcae" stroke-dasharray="3 3" opacity="0"/>'+band+'<polyline points="'+line+'" fill="none" stroke="#9bb87f" stroke-width="1.5"/>'+dots+'</svg>'+(tg?'<small style="display:block;margin:2px 0 0 '+P+'px">bande verte = cible '+clock(tg)+'/km (±) · point orange trop rapide, bleu trop lent</small>':'')+'</div>');
@@ -999,11 +1002,11 @@ function renderCompare(){
  let rows='';
  for(let i=0;i<n;i++){
   const r0=acts[0].reps[i];
-  rows+='<tr><th>Rep '+(i+1)+'</th>'+acts.map(a=>{const r=a.reps[i];return '<td class="'+(r?paceCls(r.pace,targetOf(a)):'')+'">'+(r?pace(r.pace):'—')+'</td>'}).join('')+
+  rows+='<tr><th>Rep '+(i+1)+'</th>'+acts.map(a=>{const r=a.reps[i];return '<td class="'+(r?paceCls(r.pace,targetOf(a)):'')+'">'+(r?paceTip(r.pace):'—')+'</td>'}).join('')+
    '<td>'+(r0?acts.slice(1).map(a=>{const r=a.reps[i];return r?'<span class="'+paceCls(r.pace,targetOf(a))+'">'+((r0.pace-r.pace)>0?'+':'')+(r0.pace-r.pace)+'</span>':'—'}).join(' / '):'—')+'</td></tr>';
  }
- const meanRow='<tr><th>Allure moyenne</th>'+acts.map(a=>'<td class="'+paceCls(repMean(a),targetOf(a))+'"><b>'+pace(repMean(a))+'</b></td>').join('')+'<td>écart en s/km vs la 1re</td></tr>';
- const recRow='<tr><th>Récup. moyenne</th>'+acts.map(a=>{const v=a.reps.filter(r=>r.rec);if(!v.length)return '<td>—</td>';const pm=sum(v,r=>r.rec.pace)/v.length,sm=sum(v,r=>r.rec.seconds)/v.length;return '<td>'+pace(pm)+' <small>'+clock(sm)+'</small></td>'}).join('')+'<td></td></tr>';
+ const meanRow='<tr><th>Allure moyenne</th>'+acts.map(a=>'<td class="'+paceCls(repMean(a),targetOf(a))+'"><b>'+paceTip(repMean(a))+'</b></td>').join('')+'<td>écart en s/km vs la 1re</td></tr>';
+ const recRow='<tr><th>Récup. moyenne</th>'+acts.map(a=>{const v=a.reps.filter(r=>r.rec);if(!v.length)return '<td>—</td>';const pm=sum(v,r=>r.rec.pace)/v.length,sm=sum(v,r=>r.rec.seconds)/v.length;return '<td>'+paceTip(pm)+' <small>'+clock(sm)+'</small></td>'}).join('')+'<td></td></tr>';
  c.innerHTML='<h3 style="margin:10px 0 4px">Comparaison ('+acts.length+' séances)</h3><table style="min-width:520px"><tr><th></th>'+acts.map(a=>'<th>'+a.d+' '+esc(a.name)+' · '+(a.tm?'tapis':'extérieur')+'</th>').join('')+'<th>Écart</th></tr>'+meanRow+recRow+rows+'</table><button id="cmpclear" style="margin:6px 0">Effacer la sélection</button>';
  el('cmpclear').onclick=()=>{cmpSel=[];renderProgress()};
 }
@@ -1106,7 +1109,7 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
  const lrOld=lrs&&add(lrs,10)<end;
  box.innerHTML=
   (lrOld?'<p class="suggest"><b>⚠ Sortie longue</b> : dernière le '+date(lrs)+', plus de 10 jours. Envisager une SL cette semaine.</p>':'')+
-  '<p class="finish">Référence courante : <b>'+esc(REF.name)+'</b> le '+date(REF.d)+' · '+REF.km+' km en '+clock(REF.time)+' ('+pace(SEUIL)+'/km) · toutes les allures EIM et cibles sont calées dessus'+(REF.marked?' · marquée ★':'')+'</p>'+
+  '<p class="finish">Référence courante : <b>'+esc(REF.name)+'</b> le '+date(REF.d)+' · '+REF.km+' km en '+clock(REF.time)+' ('+paceTip(SEUIL)+'/km) · toutes les allures EIM et cibles sont calées dessus'+(REF.marked?' · marquée ★':'')+'</p>'+
   '<p class="finish">Prédictions Stryd (CP '+PRED_CP+' W du jour) : 5 km <b>'+PRED[0].t+'</b> · 10 km <b>'+PRED[1].t+'</b> · semi <b>'+PRED[2].t+'</b></p>'+
   '<p><small>CP indicative : ne pas la recalibrer avec les séances tapis. Puissance et EF sont comparées par surface.</small></p>'+
   '<p class="finish">Objectif hebdo : <input id="goalkm" type="number" min="0" step="0.5" value="'+wkGoal+'" style="width:70px" title="Modifier l objectif puis recliquer ailleurs"> km · réalisé cette semaine <b>'+wkKm.toFixed(1)+' km</b>'+(wkGoal>0?' ('+Math.round(wkKm/wkGoal*100)+' % du plan)':'')+'</p>'+
@@ -1126,7 +1129,7 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   '<div class="stat"><b>'+(confPct!=null?Math.round(confPct)+' %':'—')+'</b><small>conformité EIM (reps/standard)</small></div>'+
   '</div>'+
   (vdot?'<p><small>VO2max estimé (Daniels simplifié, '+date(race.d)+' '+esc(race.name)+' · '+(race.tm?'tapis':'extérieur')+') : <b>'+vdot.toFixed(1)+'</b></small></p>':'')+
-  (['tm','out'].map(surface=>{const b=bestEff[surface];return b?'<p><small>Meilleure allure ≥ 3 min · '+(surface==='tm'?'Tapis':'Extérieur')+' : <b>'+pace(b.pace)+'/km</b> ('+Math.round(b.m)+' m le '+date(b.d)+')</small></p>':''}).join(''))+
+  (['tm','out'].map(surface=>{const b=bestEff[surface];return b?'<p><small>Meilleure allure ≥ 3 min · '+(surface==='tm'?'Tapis':'Extérieur')+' : <b>'+paceTip(b.pace)+'/km</b> ('+Math.round(b.m)+' m le '+date(b.d)+')</small></p>':''}).join(''))+
   ''+(efDrop?'<p class="suggest"><b>⚠ EF '+efSurface+' en baisse</b> ('+ef7.toFixed(2)+' vs '+ (sum(efPrev,x=>x)/efPrev.length).toFixed(2)+' W/bpm sur les 4 semaines d\'avant) : économie de course dégradée, possible fatigue accumulée.</p>':'')+
   '<h3 style="margin:12px 0 4px">Chaussures (historique complet Stryd + km manuels)</h3>'+
   '<small>Jauge basée sur la limite d’usure Stryd · alerte à partir de 80 %</small>'+
@@ -1141,7 +1144,7 @@ const wkKm=sum(weekRuns(monday(end)),a=>a.km);
   '<h3 style="margin:12px 0 4px">EF hebdo '+efSurface+' (W/bpm, 8 dernières semaines)</h3>'+
   '<div class="hbars">'+efW.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?Math.min(100,b.v/efMax*100):0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(2):'—')+'</small></div>').join('')+'</div>'+
   '<h3 style="margin:12px 0 4px">Meilleure séance par famille sur la période</h3>'+
-  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+['tm','out'].map(surface=>{const b=famBest[k]?.[surface];return b?(surface==='tm'?'TP ':'Ext ')+pace(b.m)+' <small>'+date(b.d)+'</small>':'—'}).join(' · ')+'</b></div>').join('')+
+  Object.keys(TARGETS).map(k=>'<div class="line loadrow"><span>'+k+'</span><b>'+['tm','out'].map(surface=>{const b=famBest[k]?.[surface];return b?(surface==='tm'?'TP ':'Ext ')+paceTip(b.m)+' <small>'+date(b.d)+'</small>':'—'}).join(' · ')+'</b></div>').join('')+
   '<div class="hbars">'+bars.map(b=>'<div class="hb"><div class="hbtrack"><i style="width:'+(b.v?b.v/maxd*100:0)+'%"></i></div><small>'+date(b.w)+' '+(b.v?'· '+b.v.toFixed(0)+' bpm':'—')+'</small></div>').join('')+'</div>';
 }
 function renderHeatmap(year){
