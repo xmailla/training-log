@@ -51,6 +51,8 @@ summary small{display:block}
 .inside{padding:0 16px 14px}
 .inside p{font-size:14px}
 .loadrow{border-bottom:1px solid #e3e7de;padding:4px 0}
+.loadrow.loadInfo{cursor:help}
+.loadrow.loadInfo b{border-bottom:1px dotted currentColor}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{text-align:left;padding:6px 3px;border-bottom:1px solid #e3e7de}
 .reptable td:not(:first-child),.reptable th:not(:first-child){text-align:right}
@@ -276,7 +278,7 @@ body.dark #gel-tab .jump{background:#3c6b4c}
 @media print{#gel-tab{display:none!important}}
 
 .paceTip{border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
-#paceTooltip{position:fixed;z-index:99999;display:none;pointer-events:none;max-width:min(360px,calc(100vw - 16px));background:#fff;color:#24332a;border:1px solid #d5dbd0;border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#paceTooltip{position:fixed;z-index:99999;display:none;pointer-events:none;max-width:min(360px,calc(100vw - 16px));background:#fff;color:#24332a;border:1px solid #d5dbd0;border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.35;width:max-content;white-space:normal;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 body.dark #paceTooltip{background:#223229;color:#d8e4da;border-color:#5a7062;box-shadow:0 2px 8px rgba(0,0,0,.55)}
 </style>
 <header><div><a class="brand" href="#">XAVIER <i>RUNS</i></a><details id="settings"><summary>Réglages</summary><div class="setmenu"><label>Unités <select id="units"><option value="Metric">km</option><option value="Imperial">mi</option></select></label><label>Affichage <select id="mode"><option value="Pace">allures</option><option value="Speed">vitesses</option></select></label><div class="row"><button id="dkmode" title="Mode sombre">◐ Sombre</button><button id="cbmode" title="Palette daltonienne (Okabe-Ito)">◑ Daltonien</button></div></div></details></div></header>
@@ -930,9 +932,17 @@ function render(){
  const rampv=prev?l.ctl-prev.ctl:null;
  const avg7=LOAD.slice(-7).reduce((t,x)=>t+x.rss,0)/7;
  const proj=t=>{const c=l.ctl*Math.exp(-t/42)+avg7*(1-Math.exp(-t/42));const a=l.atl*Math.exp(-t/7)+avg7*(1-Math.exp(-t/7));return c-a};
- const loadRows=[['TSB projeté +7 j',proj(7)],['TSB projeté +14 j',proj(14)],['Charge chronique (CTL)',l?.ctl],['Charge aiguë (ATL)',l?.atl],['Charge aiguë 3 j (ACL)',acl],['Forme (TSB)',l?.tsb],['Ramp rate (7 j)',rampv]];
+ const loadRows=[
+  ['TSB projeté +7 j',proj(7),'Projection à 7 jours si le RSS quotidien moyen des 7 derniers jours se maintient. TSB = CTL − ATL : forme estimée, en points.'],
+  ['TSB projeté +14 j',proj(14),'Projection à 14 jours si le RSS quotidien moyen des 7 derniers jours se maintient. TSB = CTL − ATL : forme estimée, en points.'],
+  ['Charge chronique (CTL)',l?.ctl,'Charge chronique : moyenne pondérée exponentiellement du RSS quotidien, avec une constante de temps de 42 jours. Elle représente la charge de long terme.'],
+  ['Charge aiguë (ATL)',l?.atl,'Charge aiguë : moyenne pondérée exponentiellement du RSS quotidien sur 7 jours. Elle représente la fatigue récente.'],
+  ['Charge aiguë 3 j (ACL)',acl,'Charge aiguë courte : somme du RSS des 3 derniers jours, en points.'],
+  ['Forme (TSB)',l?.tsb,'Forme : TSB = CTL − ATL. Négatif, la fatigue récente domine ; positif, la fraîcheur relative augmente. Alerte sous −30. Zone souvent visée avant une course : −5 à +5.'],
+  ['Ramp rate (7 j)',rampv,'Variation du CTL sur 7 jours. Une valeur positive indique une charge qui monte. Alerte au-dessus de +5 : progression rapide, à surveiller.']
+ ];
  el('load').innerHTML='<small>Au '+date(l?l.d:latest)+'</small>'+
-  loadRows.map(([k,v])=>{const warn=(k.indexOf('Ramp')===0&&v>5)||(k.indexOf('Forme')===0&&v<-30);return '<div class="line loadrow'+(warn?' warn':'')+'"><span>'+k+'</span><b>'+(v==null?'—':(k.indexOf('Ramp')===0&&v>0?'+':'')+v.toFixed(1))+(warn?' ⚠':'')+'</b></div>';}).join('');
+  loadRows.map(([k,v,info])=>{const warn=(k.indexOf('Ramp')===0&&v>5)||(k.indexOf('Forme')===0&&v<-30);return '<div class="line loadrow loadInfo'+(warn?' warn':'')+'" data-info-tip="'+esc(info)+'"><span>'+k+'</span><b>'+(v==null?'—':(k.indexOf('Ramp')===0&&v>0?'+':'')+v.toFixed(1))+(warn?' ⚠':'')+'</b></div>';}).join('');
  el('filters').innerHTML=names.map((s,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filter)+'" class="'+(i===filter?'active':'')+'">'+s+'</button>').join('');
  const q=(el('q').value||'').trim().toLowerCase();
  const inRange=a=>viewMode==='week'?monday(a.d)===w:(a.d>=per.from&&a.d<=per.to);
@@ -1250,11 +1260,11 @@ const movePaceTip=e=>{
  paceTipBox.style.left=Math.max(8,x)+'px';paceTipBox.style.top=Math.max(8,y)+'px';
 };
 document.body.addEventListener('mouseover',e=>{
- const t=e.target.closest?.('[data-pace-tip]');if(!t){hidePaceTip();return}
- paceTipBox.textContent=t.dataset.paceTip;paceTipBox.style.display='block';paceTipBox.setAttribute('aria-hidden','false');movePaceTip(e);
+ const t=e.target.closest?.('[data-pace-tip],[data-info-tip]');if(!t){hidePaceTip();return}
+ paceTipBox.textContent=t.dataset.paceTip||t.dataset.infoTip;paceTipBox.style.display='block';paceTipBox.setAttribute('aria-hidden','false');movePaceTip(e);
 });
 document.body.addEventListener('mousemove',e=>{if(paceTipBox.style.display==='block')movePaceTip(e)});
-document.body.addEventListener('mouseout',e=>{const t=e.target.closest?.('[data-pace-tip]');if(t&&!t.contains(e.relatedTarget))hidePaceTip()});
+document.body.addEventListener('mouseout',e=>{const t=e.target.closest?.('[data-pace-tip],[data-info-tip]');if(t&&!t.contains(e.relatedTarget))hidePaceTip()});
 document.body.addEventListener('mouseleave',hidePaceTip);document.addEventListener('scroll',hidePaceTip,true);
 el('units').onchange=()=>{hidePaceTip();try{localStorage.setItem('tl-units',el('units').value)}catch{}render();renderProgress()};
 el('mode').onchange=()=>{hidePaceTip();try{localStorage.setItem('tl-mode',el('mode').value)}catch{}render();renderProgress()};
